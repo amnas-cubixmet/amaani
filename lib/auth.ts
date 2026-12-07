@@ -8,7 +8,7 @@ export function login(user:string,password:string,remember=false):Session|null{
  user=user.trim().toLowerCase();
  const admin=!!adminEmail()&&user===adminEmail();
  const expected=admin?process.env.ADMIN_PASSWORD:Object.hasOwn(accounts(),user)?accounts()[user]:undefined;
- if(typeof expected!=='string'||expected.length<16||!equal(expected,password))return null;
+ if(typeof expected!=='string'||expected.length<(admin?8:16)||!equal(expected,password))return null;
  return {user,role:admin?'admin':'staff',exp:Date.now()+(remember?7*24:8)*3600000};
 }
 export function sign(s:Session){const payload=Buffer.from(JSON.stringify(s)).toString('base64url');return payload+'.'+createHmac('sha256',secret()).update(payload).digest('base64url')}
