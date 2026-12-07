@@ -8,6 +8,8 @@ import type {TerritoryPoint} from '../../../../lib/territory-types';
 import type {Business} from '../../../../lib/business';
 import '../../territory.css';
 import '../../leads.css';
+import MobileNav from '../../MobileNav';
+import '../../mobile-nav.css';
 type LeadData={point:TerritoryPoint;role:'admin'|'staff';zoneName?:string;areaName?:string};
 export default function LeadPage(){
  const {id}=useParams<{id:string}>(),router=useRouter();
@@ -38,7 +40,7 @@ export default function LeadPage(){
  }
  const point=data?.point;
  function save(values:Business,_consent?:string,gpsRecaptured?:boolean){if(!point)return Promise.resolve(false);return mutate('/api',{action:'submit',locationId:point._id,values,gpsRecaptured,expectedUpdatedAt:point.updatedAt},'Business details saved successfully.',true)}
- return <main className="lead-detail-page">
+ return <main className="lead-detail-page lead-mobile-shell">
   <header className="lead-detail-top"><Link className="secondary" href="/admin?tab=Leads">‹ Back to leads</Link><span className="lead-brand">AMAANI</span><button type="button" className="secondary" disabled={busy||loading||!online||editing} onClick={()=>void refresh()}>Refresh</button></header>
   <div className="lead-detail-heading"><p className="eyebrow">BUSINESS LEAD</p><h1>{point?.name||'Lead details'}</h1>{point&&<span className={'tag '+point.status}>{point.status}</span>}</div>
   {!online&&<p className="error" role="status">Offline. Reconnect to load or update this lead.</p>}
@@ -48,5 +50,6 @@ export default function LeadPage(){
   <div className="lead-detail-actions"><button type="button" className="secondary" disabled={busy||!online||editing} onClick={()=>void mutate('/api',{action:'revisit',locationId:point._id},'Marked for revisit.')}>Mark revisit</button></div>
   {(point.form1?.notes||point.form2)&&<section className="panel"><h2>Previous collection information</h2>{point.form1?.notes&&<p>{point.form1.notes}</p>}{point.form2&&<p>{[point.form2.requirement,point.form2.contact,point.form2.notes].filter(Boolean).join(' · ')}</p>}</section>}
   {editing&&<section ref={editor} className="panel field-collection-panel lead-editor"><div className="toolbar"><h2>Edit business</h2><button type="button" className="secondary" disabled={busy} onClick={()=>{S(false);E('')}}>Cancel</button></div><BusinessForm key={point._id+':'+(point.updatedAt||'legacy')} initial={point} busy={busy||!online} serverError={error} onSave={save}/></section>}</>:<section className="panel"><h2>Lead unavailable</h2><button type="button" disabled={!online||busy} onClick={()=>void refresh()}>Try again</button></section>}
+  <MobileNav active="Leads"/>
  </main>
 }
