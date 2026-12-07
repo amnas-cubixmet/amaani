@@ -1,0 +1,18 @@
+.app-install{min-width:0;max-width:100%;display:grid;gap:6px}
+.app-install-button{min-height:44px;gap:6px;white-space:normal;min-width:0}
+.app-install-button svg{flex-shrink:0}
+.app-install-admin{grid-column:1/-1}
+.app-install-admin .app-install-button{width:100%;justify-content:flex-start}
+.app-install-help{display:grid;gap:8px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;line-height:1.45;min-width:0;overflow-wrap:anywhere;text-align:left}
+.app-install-help-head{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--wine)}
+.app-install-help p{margin:0}
+.app-install-help .app-install-close{width:44px;height:44px;padding:0;flex-shrink:0;font-size:22px}
+.app-install-help a.secondary{width:100%;min-height:44px}
+.collection-page .collection-header .collection-app-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.collection-page .collection-header{justify-content:stretch}
+.collection-page .app-install-collection{justify-items:end}
+.collection-page .app-install-collection:has(.app-install-help){flex:1 1 100%;justify-items:stretch}
+.collection-page .app-install-button{font-size:13px;padding:8px 12px}
+.app-install-login .app-install-button{width:100%}
+@media(display-mode:standalone){.app-install{display:none}.shell aside{padding-top:max(12px,env(safe-area-inset-top))}.collection-page{padding-top:max(16px,env(safe-area-inset-top))}}
+@media(max-width:360px){.collection-page .app-install-button{font-size:12px;padding:8px}}

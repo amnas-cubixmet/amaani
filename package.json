@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test:territory": "node scripts/test-territory.mjs",
-    "test:gps": "node scripts/test-gps.mjs"
+    "test:gps": "node scripts/test-gps.mjs",
+    "test:pwa": "node scripts/test-pwa.mjs"
   },
   "dependencies": {
     "next": "^16.0.10",

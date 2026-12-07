@@ -2,7 +2,7 @@ import {syncRecords,listRecords} from './collection-queue.js';
 const CACHE='amaani-public-collection-shell-v1';
 const ROUTES=['/collection','/data-collection'];
 const STATIC='/_next/static/';
-const publicFiles=['/collection.webmanifest','/collection-192.png','/collection-512.png'];
+const publicFiles=['/collection.webmanifest','/collection-192.png','/collection-512.png','/collection-maskable-192.png','/collection-maskable-512.png','/collection-apple-180.png','/pwa-install-bootstrap.js'];
 const isCollection=path=>ROUTES.includes(path.replace(/\/$/,''));
 const isStatic=url=>url.origin===self.location.origin&&url.pathname.startsWith(STATIC);
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
@@ -10,7 +10,7 @@ self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 async function putAsset(cache,url){
  const u=new URL(url,self.location.origin);
  if(!isStatic(u)&&!(u.origin===self.location.origin&&publicFiles.includes(u.pathname)))return;
- if(await cache.match(u.href))return;
+ if(isStatic(u)&&await cache.match(u.href))return;
  const res=await fetch(u.href,{credentials:'omit',cache:'reload'});
  if(!res.ok||res.redirected)throw new Error('Offline asset unavailable');
  await cache.put(u.href,res);
@@ -26,6 +26,15 @@ async function prepare(path,assets){
   const links=[...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)].map(m=>m[1].replaceAll('&amp;','&'));
   const required=[...new Set([...links,...assets,...publicFiles])];
   await Promise.all(required.map(url=>putAsset(cache,url)));
+  // Include font and image dependencies referenced by the shell's stylesheets.
+  for(const url of required){
+   const u=new URL(url,self.location.origin);
+   if(!isStatic(u)||!u.pathname.endsWith('.css'))continue;
+   const response=await cache.match(u.href);if(!response)continue;
+   const css=await response.text();
+   const deps=[...css.matchAll(/url\(\s*['"]?([^'"\s)]+)['"]?\s*\)/g)].map(m=>new URL(m[1],u).href).filter(x=>isStatic(new URL(x)));
+   await Promise.all(deps.map(x=>putAsset(cache,x)));
+  }
   // Save the shell only after its required assets have been cached.
   await cache.put(canonical,res);
   return true;
@@ -51,7 +60,8 @@ self.addEventListener('fetch',event=>{
    const saved=await cache.match(key);
    try{
     // Prefer current HTML whenever the network responds; do not race a stale shell against a slow build.
-    return await fetch(req,{cache:'no-store'});
+    const network=await fetch(req,{cache:'no-store'});
+    return network.status>=500&&saved?saved:network;
    }catch{return saved||new Response('Offline setup is incomplete. Reopen AMAANI while online.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}
   })());
   return;
@@ -62,7 +72,7 @@ self.addEventListener('fetch',event=>{
    // Network first avoids mixing stale development chunks with current HTML.
    try{
     const res=await fetch(req,{cache:'no-cache'});
-    if(!res.ok)return res;
+    if(!res.ok)return saved&&isStatic(u)&&(res.status===404||res.status>=500)?saved:res;
     let fromCollection=false;try{fromCollection=isCollection(new URL(req.referrer).pathname)}catch{}
     if(!res.redirected&&(saved||fromCollection||publicFiles.includes(u.pathname)))await cache.put(req,res.clone());
     return res;

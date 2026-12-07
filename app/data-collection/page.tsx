@@ -1,6 +1,7 @@
 'use client';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import BusinessForm from '../BusinessForm';
+import AppInstall from '../AppInstall';
 import type {Business} from '../../lib/business';
 import {listRecords,saveRecord,getEditable,syncRecords} from '../../public/collection-queue';
 import type {QueueRecord,EditRecord} from '../../public/collection-queue';
@@ -55,7 +56,7 @@ export default function Collection(){
   const prepare=async()=>{
    try{
     const existing=await navigator.serviceWorker.getRegistration('/');
-    const registration=!navigator.onLine&&existing?existing:await navigator.serviceWorker.register('/collection-sw.js',{scope:'/',type:'module'});
+    const registration=!navigator.onLine&&existing?existing:await navigator.serviceWorker.register('/collection-sw.js',{scope:'/',type:'module',updateViaCache:'none'});
     if(!active)return;
     const worker=(await navigator.serviceWorker.ready).active;
     if(!worker||!active)return;
@@ -66,7 +67,8 @@ export default function Collection(){
    }catch{/* The form can still save locally; offline reopening is not yet ready. */}
   };
   if(document.readyState==='complete')void prepare();else window.addEventListener('load',prepare,{once:true});
-  return()=>{active=false;window.removeEventListener('load',prepare)};
+  window.addEventListener('online',prepare);
+  return()=>{active=false;window.removeEventListener('load',prepare);window.removeEventListener('online',prepare)};
  },[]);
  async function submit(values:Business,consentedAt?:string){
   if(submitting.current)return false;
@@ -90,7 +92,7 @@ export default function Collection(){
  const failed=rows.some(r=>r.error),locked=rows.some(r=>r.blocked);
  const status=syncing?'Synchronizing':failed?'Sync failed':rows.length?'Pending sync':message.includes('successfully')?'Successfully synchronized':online?'Online':'Offline';
  return <main className="collection-page">
-  <header className="collection-header"><div className="brand">AMAANI</div><h1>Business registration</h1></header>
+  <header className="collection-header"><nav className="collection-app-nav" aria-label="Collection navigation"><div className="brand">AMAANI</div><AppInstall/></nav><h1>Business registration</h1></header>
   <section className="panel collection-sync" aria-label="Synchronization">
    <div className="sync-top"><span className={'connection-pill '+(online?'is-online':'is-offline')}><i aria-hidden="true"/>{online?'Online':'Offline'}</span><span aria-live="polite">{status} · {rows.length} pending</span></div>
    <button type="button" className="secondary" disabled={!online||syncing||!rows.some(r=>!r.blocked)} onClick={()=>void sync(true)}>{syncing?'Synchronizing…':'Sync Now'}</button>
