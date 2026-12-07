@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {GPS_LIMITS,GPS_OPTIONS,accuracyLevel,reading,selectFix,startCapture,gpsReview} from '../lib/gps-capture.mjs';
+import {GPS_LIMITS,GPS_OPTIONS,accuracyLevel,reading,selectFix,startCapture,gpsReview,shouldAutoCapture} from '../lib/gps-capture.mjs';
 let passed=0;function check(condition,label){assert.ok(condition,label);passed++;console.log('PASS '+label)}
 const t=1700000000000,lat=11.051234567891,lng=76.071234567891;
 const p=(accuracy,time=t+2000,x=lat,y=lng)=>({coords:{latitude:x,longitude:y,accuracy},timestamp:time});
@@ -31,4 +31,7 @@ const e=harness();e.send(65,2000);e.expire();check(e.problem.includes('accuracy 
 const n=harness();n.send(8,1000,lat+.02);n.send(7,3000,lat+.02);check(n.result.lat!==locked.lat,'new business independent capture');
 check(selectFix([sample(6,t+1000),sample(7,t+1500),sample(5,t+2100)],t,t+2100)?.gpsAccuracy===5,'fast successive readings still converge');
 check(!selectFix([sample(6,t+1000),sample(70,t+1500),sample(5,t+2100)],t,t+2100),'intervening poor fix prevents lock');
+const auto={permission:'granted',visible:true,busy:false,publicForm:true,hasInitial:false,hasFix:false,attempted:false};
+check(shouldAutoCapture(auto),'auto start for fresh public form with permission');
+for(const [patch,label] of [[{permission:'prompt'},'no automatic prompt'],[{permission:'denied'},'no automatic retry after denial'],[{permission:'unknown'},'unsupported permission query uses manual capture'],[{visible:false},'no background capture'],[{busy:true},'wait for form readiness'],[{publicForm:false},'no automatic admin capture'],[{hasInitial:true},'preserve existing record'],[{hasFix:true},'preserve locked coordinates'],[{attempted:true},'no repeated capture after cancel or failure']])check(!shouldAutoCapture({...auto,...patch}),label);
 console.log(passed+' GPS assertions passed');

@@ -1,10 +1,10 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import type {FormEvent} from 'react';
 import {businessSchema,categories,units,purchaseMethods,frequencies} from '../lib/business';
 import type {Business} from '../lib/business';
 import type {Point} from '../lib/types';
-import {startCapture,accuracyLevel,GPS_LIMITS,validCoordinates} from '../lib/gps-capture.mjs';
+import {startCapture,accuracyLevel,GPS_LIMITS,validCoordinates,shouldAutoCapture} from '../lib/gps-capture.mjs';
 import type {GPSSample} from '../lib/gps-capture.mjs';
 import dynamic from 'next/dynamic';
 import './gps-capture.css';
@@ -22,23 +22,54 @@ export default function BusinessForm({initial,publicForm=false,onSave,busy=false
  const [consentEnabled,setConsentEnabled]=useState(true);
  const [locating,L]=useState(false),[error,E]=useState('');
  const [gpsError,setGpsError]=useState('');
- function locate(){
+ const [permission,setPermission]=useState<PermissionState|'checking'|'unknown'|'unavailable'>('checking');
+ const [visible,setVisible]=useState(false);
+ const captureAttempted=useRef(false);
+ useEffect(()=>{
+  let alive=true,sequence=0,status:PermissionStatus|undefined;
+  const changed=()=>{if(alive&&status)setPermission(status.state)};
+  async function checkPermission(){
+   if(!alive)return;
+   setVisible(document.visibilityState==='visible');
+   const request=++sequence;
+   if(!window.isSecureContext||!navigator.geolocation){setPermission('unavailable');return}
+   try{
+    if(!navigator.permissions?.query)throw new Error('Permission query unsupported');
+    const result=await navigator.permissions.query({name:'geolocation'});
+    if(!alive||request!==sequence)return;
+    status?.removeEventListener('change',changed);status=result;
+    status.addEventListener('change',changed);setPermission(status.state);
+   }catch{
+    if(alive&&request===sequence)setPermission(previous=>previous==='granted'||previous==='denied'?previous:'unknown');
+   }
+  }
+  const refresh=()=>{void checkPermission()};
+  refresh();
+  window.addEventListener('focus',refresh);
+  document.addEventListener('visibilitychange',refresh);
+  return()=>{alive=false;status?.removeEventListener('change',changed);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)};
+ },[]);
+ const locate=useCallback(()=>{
   if(busy||locating||cancelRef.current)return;
+  captureAttempted.current=true;
   E('');setGpsError('');setSample(null);setNotice('');setShowMap(false);setMapNotice('');
-  const fail=(message:string)=>{cancelRef.current=null;L(false);setGpsError(message)};
+  const fail=(message:string)=>{cancelRef.current=null;L(false);setGpsError(message);if(message.startsWith('Location permission denied'))setPermission('denied')};
   if(!window.isSecureContext){fail('Location requires HTTPS or localhost. Use HTTPS on mobile devices.');return}
   if(!navigator.geolocation){fail('Device location is unavailable in this browser.');return}
   // Do not overwrite an existing locked location unless an explicit recapture succeeds.
   L(true);
   let ended=false;
   const stop=startCapture(navigator.geolocation,{
-   sample:s=>{setSample(s);setNotice('')},
+   sample:s=>{setPermission('granted');setSample(s);setNotice('')},
    notice:setNotice,
    success:fix=>{ended=true;cancelRef.current=null;G(fix);setRecaptured(true);L(false);setGpsError('');setSample(null)},
    error:message=>{ended=true;fail(message)}
   });
   if(!ended)cancelRef.current=stop;
- }
+ },[busy,locating]);
+ useEffect(()=>{
+  if(shouldAutoCapture({permission,visible,busy,publicForm,hasInitial:!!initial,hasFix:!!gps,attempted:captureAttempted.current||locating||!!cancelRef.current}))locate();
+ },[permission,visible,busy,publicForm,initial,gps,locating,locate]);
  function cancelCapture(){
   cancelRef.current?.();cancelRef.current=null;L(false);setSample(null);setNotice('');setGpsError('Capture cancelled. '+(gps?'Previous locked location retained.':'Capture a new location to continue.'));
  }
@@ -69,20 +100,23 @@ export default function BusinessForm({initial,publicForm=false,onSave,busy=false
   </section>
   <section className="gps-box collection-gps gps-precision" aria-labelledby="collection-gps-heading">
    <div className="gps-heading"><svg className="gps-pin" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><h3 id="collection-gps-heading">GPS location</h3>{gps&&!locating&&<span className="gps-lock">Locked</span>}</div>
+   <div className="gps-permission-status" aria-live="polite"><span>Location permission</span><strong className={permission==='granted'?'gps-permission-allowed':permission==='denied'||permission==='unavailable'?'gps-permission-blocked':''}>{permission==='granted'?'Allowed':permission==='denied'?'Blocked':permission==='prompt'?'Not granted':permission==='unavailable'?'Unavailable':permission==='checking'?'Checking…':'Check with browser'}</strong></div>
+   {permission==='denied'&&!locating&&<div className="gps-permission-help"><strong>Enable location access</strong><p>If the browser already blocked location, it may not show the permission prompt again. Open this site in Safari or Chrome and allow location in the website permissions. Enable precise location in device settings, return here, then retry.</p><details><summary>How to enable on your device</summary><p><strong>iPhone:</strong> Settings → Privacy &amp; Security → Location Services → Safari Websites (or your browser) → While Using → Precise Location ON. In Safari, use the page menu → Website Settings → Location → Allow or Ask.</p><p><strong>Android:</strong> Settings → Apps → Chrome → Permissions → Location → Allow while using and enable precise location. In Chrome, open the site's permissions and allow location.</p><p><strong>Desktop:</strong> Open the site's permissions beside the address bar and allow location. Check your operating system location settings too.</p></details></div>}
+   {publicForm&&!initial&&!gps&&!locating&&permission==='granted'&&!gpsError&&<p className="muted">Automatic capture starts when permission is allowed. Stay at the business premises.</p>}
    <div className="gps-feedback" aria-live="polite" aria-atomic="true">
-    {locating?<><p className="muted">{sample?'Improving GPS accuracy…':'Acquiring your current location…'}</p>{sample&&<div className={'gps-live gps-quality-'+accuracyLevel(sample.gpsAccuracy)}><strong>± {sample.gpsAccuracy.toFixed(1)} m</strong><span>{accuracyLevel(sample.gpsAccuracy)} accuracy</span></div>}{notice&&<p className="muted">{notice}</p>}<p className="muted">Stay still at the business premises. Waiting for stable readings (up to 60 seconds).</p></>:!gps?<p className="muted">Capture your location at the business premises. Enable precise location in device settings.</p>:<p className={goodCapture?'gps-success':'gps-failure'}>{goodCapture?(recaptured?'Location captured successfully.':'Saved location retained.'):'Existing location has unverified accuracy. Recapture at the premises to improve it.'}</p>}
+    {locating?<><p className="muted">{sample?'Improving GPS accuracy…':'Acquiring your current location…'}</p>{sample&&<div className={'gps-live gps-quality-'+accuracyLevel(sample.gpsAccuracy)}><strong>± {sample.gpsAccuracy.toFixed(1)} m</strong><span>{accuracyLevel(sample.gpsAccuracy)} accuracy</span></div>}{notice&&<p className="muted">{notice}</p>}<p className="muted">Stay still at the business premises. Waiting for stable readings (up to 60 seconds).</p></>:!gps?<p className="muted">Capture at the business premises. Allow the browser permission prompt and enable precise location in device settings.</p>:<p className={goodCapture?'gps-success':'gps-failure'}>{goodCapture?(recaptured?'Location captured successfully.':'Saved location retained.'):'Existing location has unverified accuracy. Recapture at the premises to improve it.'}</p>}
     {gpsError&&<p className="gps-failure" role="alert">{gpsError}{gps&&!locating?' The previous locked location has not changed.':''}</p>}
    </div>
    {gps&&!locating&&<div className="gps-readout">
     <div className="gps-live"><strong>{gps.gpsAccuracy!=null?'± '+gps.gpsAccuracy.toFixed(1)+' m':'Unknown accuracy'}</strong>{gps.gpsAccuracy!=null&&<span>{accuracyLevel(gps.gpsAccuracy)} accuracy</span>}</div>
     <dl><div><dt>Latitude</dt><dd>{gps.lat.toFixed(8)}</dd></div><div><dt>Longitude</dt><dd>{gps.lng.toFixed(8)}</dd></div></dl>
     {gps.gpsCapturedAt&&<p className="muted">Captured: {gps.gpsCapturedAt.replace('T',' ').replace('Z',' UTC')}</p>}
-    <p className="muted">Reported accuracy is an estimate, not proof of the exact premises.</p>
+    <p className="muted">Reported accuracy is an estimate. If you moved since capture, recapture at the business premises before saving.</p>
     <div className="gps-links"><button type="button" className="secondary" onClick={()=>{if(showMap){setShowMap(false);return}if(!navigator.onLine){setMapNotice('Map tiles are unavailable offline. Your locked coordinates are safe.');return}setMapNotice('');setShowMap(true)}}>{showMap?'Hide map':'Preview map'}</button><a className="secondary" target="_blank" rel="noopener noreferrer" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(gps.lat+','+gps.lng)}>Open in Google Maps</a></div>
     {mapNotice&&<p className="muted" role="status">{mapNotice}</p>}
     {showMap&&<GPSMap key={gps.lat+':'+gps.lng+':'+gps.gpsCapturedAt} lat={gps.lat} lng={gps.lng} accuracy={gps.gpsAccuracy}/>}
    </div>}
-   <div className="gps-actions"><button type="button" className={gps?'secondary gps-action':'gps-action'} disabled={busy||locating} onClick={locate}>{locating?<><span className="gps-spinner" aria-hidden="true"/>Capturing location…</>:gpsError?'Retry GPS capture':gps?'Recapture location':'Capture current GPS'}</button>{locating&&<button type="button" className="secondary" onClick={cancelCapture}>Cancel</button>}</div>
+   <div className="gps-actions"><button type="button" className={gps?'secondary gps-action':'gps-action'} disabled={busy||locating} onClick={locate}>{locating?<><span className="gps-spinner" aria-hidden="true"/>Capturing location…</>:permission==='denied'?'Retry permission & capture':gps?'Recapture location':permission==='prompt'||permission==='unknown'?'Allow location & capture':gpsError?'Retry GPS capture':'Capture current GPS'}</button>{locating&&<button type="button" className="secondary" onClick={cancelCapture}>Cancel</button>}</div>
   </section>
   <section className="field-section" aria-labelledby="field-oil-heading"><h3 id="field-oil-heading"><FieldIcon name="oil"/>Edible oil requirements</h3><div className="field-grid">
   <div className="fields quantity-fields field-wide"><label>Monthly oil requirement<input name="monthlyOilRequirement" type="number" inputMode="decimal" min="0" max="100000000" step="any" defaultValue={initial?.monthlyOilRequirement??''} placeholder="Quantity (if known)"/></label><label>Unit<select name="monthlyOilUnit" defaultValue={initial?.monthlyOilUnit||'litres'}>{units.map(option)}</select></label></div>
