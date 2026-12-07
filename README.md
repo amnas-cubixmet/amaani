@@ -11,7 +11,7 @@ Admin creates locations by clicking map or using coordinates, selects ordered st
 Confirm data retention/consent, tile provider terms, individual user management, rate limiting at hosting edge, backups, integration tests, and load limits. Do not deploy until secrets are set. No photo uploads or automatic routing in this MVP. Default map center is Malappuram district, zoom 11. Logo is a provisional vector recreation.
 
 ## Public and internal routes
-- `/` — AMAANI Foods Coming Soon.
+- `/` — AMAANI Coming Soon.
 - `/admin` — authenticated dashboard, maps, routes and exports.
 - `/data-collection` (alias `/collection`) — public submission-only forms with GPS and consent. Each submission creates a collected business location; it does not modify existing locations. No public record read API. Configure trusted proxy IP headers and edge rate limits/CAPTCHA before exposing to substantial public traffic.
 
