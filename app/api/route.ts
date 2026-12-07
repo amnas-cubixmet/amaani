@@ -29,7 +29,7 @@ export async function POST(req:NextRequest){
  if(!safeOrigin(req))return send({error:'Invalid origin'},403);
  const body=await req.json();const action=z.string().parse(body.action);
  if(action==='login'){
-  const input=z.object({user:z.string().trim().email().max(160),password:z.string().max(256),remember:z.boolean().optional()}).parse(body);
+  const input=z.object({user:z.string().trim().min(1).max(160),password:z.string().max(256),remember:z.boolean().optional()}).parse(body);
   const d=await db();const key='login:'+input.user.toLowerCase();const window=Math.floor(Date.now()/600000);
   const attempt=await d.collection('login_attempts').findOneAndUpdate({_id:new ObjectId(Buffer.from(require('node:crypto').createHash('sha256').update(key+window).digest().subarray(0,12)))},{$inc:{count:1},$set:{expiresAt:new Date((window+2)*600000)}},{upsert:true,returnDocument:'after'});
   if((attempt?.count||0)>15)return send({error:'Too many attempts; try again later.'},429);
