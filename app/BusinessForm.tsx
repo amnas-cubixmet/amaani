@@ -33,7 +33,7 @@ export default function BusinessForm({initial,publicForm=false,onSave,busy=false
   <label>Delivery frequency<select name="deliveryFrequency" defaultValue={initial?.deliveryFrequency||'unknown'}>{frequencies.map(option)}</select></label>
   <div className="fields"><label>Sales potential / month<input name="salesPotential" type="number" min="0" max="100000000" step="any" defaultValue={initial?.salesPotential??''} placeholder="Estimated quantity"/></label><label>Unit<select name="salesPotentialUnit" defaultValue={initial?.salesPotentialUnit||'litres'}>{units.map(option)}</select></label></div>
   <label>Status<select name="salesStatus" defaultValue={initial?.salesStatus||'new'}>{salesStatuses.map(option)}</select></label>
-  {publicForm&&<label className="consent-label"><input type="checkbox" name="consent" required/>I confirm permission to share these business details and location with AMAANI Foods.</label>}
+  {publicForm&&<label className="consent-label"><input type="checkbox" name="consent" required/>I confirm permission to share these business details and location with AMAANI.</label>}
   {error&&<p role="alert" className="error">{error}</p>}
   <button disabled={busy||locating||!gps}>{busy?'Saving…':initial?'Save business details':'Submit business details'}</button>
  </form>
