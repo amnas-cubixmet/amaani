@@ -1,0 +1,39 @@
+/* Shared field collection UI, scoped to the public form and authenticated collection tab. */
+.field-business-form{display:grid;gap:16px;min-width:0;container:field-form / inline-size}
+.field-business-form .field-section{display:grid;gap:10px;min-width:0;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.field-business-form .field-section h3{display:flex;align-items:center;gap:7px;color:var(--wine);font-size:16px;line-height:1.35;margin:0}
+.field-business-form svg,.field-actions svg,.field-header svg{flex-shrink:0}
+.field-business-form .field-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;min-width:0;align-items:start}
+.field-business-form .field-grid>*{min-width:0}
+.field-business-form .field-wide{grid-column:1/-1}
+.field-business-form label,.field-selection label{font-size:14px;line-height:1.4;gap:6px;min-width:0}
+.field-business-form input:not([type=checkbox]),.field-business-form select,.field-business-form textarea,.field-selection input,.field-selection select{font-size:16px;min-height:46px;max-width:100%;border-radius:9px;padding:10px 12px}
+.field-business-form textarea{min-height:86px}
+.field-business-form .quantity-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-items:end}
+@container field-form (min-width:580px){.field-business-form .field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.field-business-form .quantity-fields{grid-template-columns:minmax(0,1fr) minmax(100px,28%)}}
+.field-business-form .gps-box{padding:12px;gap:10px}
+.field-business-form .gps-actions>button,.field-business-form .gps-links>*{justify-self:stretch;width:auto}
+.field-business-form .field-save{display:grid;gap:8px;min-width:0}
+.field-business-form .field-save button{width:100%;min-height:50px;white-space:normal}
+.field-business-form .field-save-hint{font-size:12px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.field-business-form .error{margin:0;font-size:13px}
+.field-collection-panel{width:min(100%,960px);margin-inline:auto;min-width:0;gap:16px}
+.field-selection{display:grid;gap:10px;min-width:0}
+.field-selection select{width:100%;text-overflow:ellipsis}
+.field-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+.field-actions>*{min-width:0;min-height:44px;font-size:12px;padding:8px 6px;white-space:normal;line-height:1.3;overflow-wrap:normal}
+.field-actions svg{width:16px;height:16px}
+.field-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0;margin-bottom:14px}
+.field-header h1{font-size:clamp(23px,3vw,30px);margin:0;line-height:1.2}
+.field-header-controls{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.field-header button.field-refresh{width:44px;height:44px;min-height:44px;padding:0}
+.field-connection{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#167344}
+.field-connection.offline{color:#965c0a}
+.field-connection i{height:7px;width:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+.field-collection-panel .field-save-message{font-size:13px;color:#167344}
+.field-collection-panel .field-offline-note{font-size:13px;color:#965c0a}
+@media(max-width:430px){.field-business-form{gap:12px}.field-business-form .field-section{padding-bottom:12px}.field-actions>*{flex-direction:column;gap:4px;font-size:11px;min-height:52px}.field-collection-panel{padding:12px}}
+
+.field-collection-panel-header{width:min(100%,960px);margin-inline:auto}
+.field-business-form .field-section>label{max-width:100%}
+@container field-form (min-width:580px){.field-business-form .field-section>label{max-width:calc((100% - 11px)/2)}}

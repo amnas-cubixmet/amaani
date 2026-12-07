@@ -1,13 +1,15 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import type {FormEvent} from 'react';
-import {businessSchema,categories,units,purchaseMethods,frequencies,salesStatuses} from '../lib/business';
+import {businessSchema,categories,units,purchaseMethods,frequencies} from '../lib/business';
 import type {Business} from '../lib/business';
 import type {Point} from '../lib/types';
 import {startCapture,accuracyLevel,GPS_LIMITS,validCoordinates} from '../lib/gps-capture.mjs';
 import type {GPSSample} from '../lib/gps-capture.mjs';
 import dynamic from 'next/dynamic';
 import './gps-capture.css';
+import './field-collection.css';
+import FieldIcon from './FieldIcon';
 const GPSMap=dynamic(()=>import('./GPSPreview'),{ssr:false,loading:()=> <p className="muted">Loading optional map…</p>});
 type LocationValue=Pick<Business,'lat'|'lng'|'gpsAccuracy'|'gpsCapturedAt'|'gpsMethod'>;
 type Props={initial?:Point;publicForm?:boolean;onSave:(data:Business,consentedAt?:string,gpsRecaptured?:boolean)=>Promise<boolean>;busy?:boolean;serverError?:string};
@@ -46,19 +48,25 @@ export default function BusinessForm({initial,publicForm=false,onSave,busy=false
   e.preventDefault();E('');if(busy||submitting.current||locating)return;if(!gps||!canSave){E('Capture a stable business location first.');return}
   const d=Object.fromEntries(new FormData(e.currentTarget));
   if(publicForm&&(!consentEnabled||d.consent!=='on')){E('Permission is required.');return}
-  const parsed=businessSchema.safeParse({...d,...gps,...(publicForm?{salesStatus:initial?.salesStatus||'new'}:{}),monthlyOilRequirement:d.monthlyOilRequirement===''?null:Number(d.monthlyOilRequirement),salesPotential:d.salesPotential===''?null:Number(d.salesPotential)});
+  const parsed=businessSchema.safeParse({...d,...gps,salesStatus:initial?.salesStatus||'new',monthlyOilRequirement:d.monthlyOilRequirement===''?null:Number(d.monthlyOilRequirement),salesPotential:d.salesPotential===''?null:Number(d.salesPotential)});
   if(!parsed.success){E(parsed.error.issues.map(i=>i.path.join(' ')+': '+i.message).join('; '));return}
   submitting.current=true;
   try{await onSave(parsed.data,publicForm?new Date().toISOString():undefined,recaptured)}finally{submitting.current=false}
  }
  const option=(x:string)=><option key={x} value={x}>{x.charAt(0).toUpperCase()+x.slice(1)}</option>;
- return <form className={publicForm?'public-business-form':undefined} onSubmit={submit} aria-busy={busy}>
-  <h3>Business details</h3>
-  <label>Business name<input name="name" required maxLength={160} defaultValue={initial?.name} placeholder="Registered or trading name"/></label>
-  <label>Owner / manager<input name="owner" required maxLength={160} defaultValue={initial?.owner||initial?.form1?.owner} placeholder="Decision-maker's name"/></label>
-  <label>Mobile / WhatsApp<input name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={25} defaultValue={initial?.phone||initial?.form1?.phone} placeholder="Confirmed contact number"/></label>
-  <label>Category<select name="category" required defaultValue={initial&&categories.includes(initial.category as typeof categories[number])?initial.category:''}><option value="" disabled>Select business category</option>{categories.map(option)}</select></label>
-  <label>Full address — Malappuram<textarea name="address" required maxLength={500} defaultValue={initial?.address} placeholder="Building, street, locality"/></label>
+ return <form className={'field-business-form'+(publicForm?' public-business-form':'')} onSubmit={submit} aria-busy={busy}>
+  <section className="field-section" aria-labelledby="field-business-heading">
+   <h3 id="field-business-heading"><FieldIcon name="store"/>Business information</h3>
+   <div className="field-grid"><label>Business name<input name="name" required maxLength={160} defaultValue={initial?.name} placeholder="Registered or trading name" autoComplete="organization"/></label><label>Full address — Malappuram<textarea name="address" required maxLength={500} defaultValue={initial?.address} placeholder="Building, street, locality" autoComplete="street-address"/></label></div>
+  </section>
+  <section className="field-section" aria-labelledby="field-contact-heading">
+   <h3 id="field-contact-heading"><FieldIcon name="user"/>Contact information</h3>
+   <div className="field-grid"><label>Owner / manager<input name="owner" required maxLength={160} defaultValue={initial?.owner||initial?.form1?.owner} placeholder="Decision-maker's name"/></label><label>Mobile / WhatsApp<input name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={25} defaultValue={initial?.phone||initial?.form1?.phone} placeholder="Confirmed contact number"/></label></div>
+  </section>
+  <section className="field-section" aria-labelledby="field-category-heading">
+   <h3 id="field-category-heading"><FieldIcon name="category"/>Business category</h3>
+   <label>Category<select name="category" required defaultValue={initial&&categories.includes(initial.category as typeof categories[number])?initial.category:''}><option value="" disabled>Select business category</option>{categories.map(option)}</select></label>
+  </section>
   <section className="gps-box collection-gps gps-precision" aria-labelledby="collection-gps-heading">
    <div className="gps-heading"><svg className="gps-pin" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><h3 id="collection-gps-heading">GPS location</h3>{gps&&!locating&&<span className="gps-lock">Locked</span>}</div>
    <div className="gps-feedback" aria-live="polite" aria-atomic="true">
@@ -76,15 +84,21 @@ export default function BusinessForm({initial,publicForm=false,onSave,busy=false
    </div>}
    <div className="gps-actions"><button type="button" className={gps?'secondary gps-action':'gps-action'} disabled={busy||locating} onClick={locate}>{locating?<><span className="gps-spinner" aria-hidden="true"/>Capturing location…</>:gpsError?'Retry GPS capture':gps?'Recapture location':'Capture current GPS'}</button>{locating&&<button type="button" className="secondary" onClick={cancelCapture}>Cancel</button>}</div>
   </section>
-  <h3>Edible oil requirements</h3>
-  <div className="fields quantity-fields"><label>Monthly oil requirement<input name="monthlyOilRequirement" type="number" inputMode="decimal" min="0" max="100000000" step="any" defaultValue={initial?.monthlyOilRequirement??''} placeholder="Quantity (if known)"/></label><label>Unit<select name="monthlyOilUnit" defaultValue={initial?.monthlyOilUnit||'litres'}>{units.map(option)}</select></label></div>
+  <section className="field-section" aria-labelledby="field-oil-heading"><h3 id="field-oil-heading"><FieldIcon name="oil"/>Edible oil requirements</h3><div className="field-grid">
+  <div className="fields quantity-fields field-wide"><label>Monthly oil requirement<input name="monthlyOilRequirement" type="number" inputMode="decimal" min="0" max="100000000" step="any" defaultValue={initial?.monthlyOilRequirement??''} placeholder="Quantity (if known)"/></label><label>Unit<select name="monthlyOilUnit" defaultValue={initial?.monthlyOilUnit||'litres'}>{units.map(option)}</select></label></div>
   <label>Current oil brand<input name="currentOilBrand" maxLength={160} defaultValue={initial?.currentOilBrand} placeholder="Competitor brand, if known"/></label>
   <label>Purchase method<select name="purchaseMethod" defaultValue={initial?.purchaseMethod||'unknown'}>{purchaseMethods.map(option)}</select></label>
   <label>Delivery frequency<select name="deliveryFrequency" defaultValue={initial?.deliveryFrequency||'unknown'}>{frequencies.map(option)}</select></label>
-  <div className="fields quantity-fields"><label>Sales potential / month<input name="salesPotential" type="number" inputMode="decimal" min="0" max="100000000" step="any" defaultValue={initial?.salesPotential??''} placeholder="Estimated quantity"/></label><label>Unit<select name="salesPotentialUnit" defaultValue={initial?.salesPotentialUnit||'litres'}>{units.map(option)}</select></label></div>
-  {!publicForm&&<label>Status<select name="salesStatus" defaultValue={initial?.salesStatus||'new'}>{salesStatuses.map(option)}</select></label>}
-  {publicForm&&<label className="collection-consent"><span>I confirm permission to share these business details and location with AMAANI.</span><span className="consent-control"><input type="checkbox" name="consent" role="switch" required checked={consentEnabled} disabled={busy} onChange={e=>setConsentEnabled(e.target.checked)}/><span className="consent-state-label" aria-hidden="true"><span className="consent-on">ON</span><span className="consent-off">OFF</span></span></span></label>}
-  {(error||serverError)&&<p role="alert" className="error">{error||serverError}</p>}
-  <button type="submit" disabled={busy||locating||!canSave||(publicForm&&!consentEnabled)}>{busy?'Saving…':publicForm?(initial?'Confirm consent & save':'Confirm consent & submit'):initial?'Save business details':'Submit business details'}</button>
+  <div className="fields quantity-fields field-wide"><label>Sales potential / month<input name="salesPotential" type="number" inputMode="decimal" min="0" max="100000000" step="any" defaultValue={initial?.salesPotential??''} placeholder="Estimated quantity"/></label><label>Unit<select name="salesPotentialUnit" defaultValue={initial?.salesPotentialUnit||'litres'}>{units.map(option)}</select></label></div>
+
+  </div></section>
+  {publicForm&&<section className="field-section" aria-labelledby="field-consent-heading"><h3 id="field-consent-heading"><FieldIcon name="shield"/>Consent and permissions</h3><label className="collection-consent"><span>I confirm permission to share these business details and location with AMAANI.</span><span className="consent-control"><input type="checkbox" name="consent" role="switch" required checked={consentEnabled} disabled={busy} onChange={e=>setConsentEnabled(e.target.checked)}/><span className="consent-state-label" aria-hidden="true"><span className="consent-on">ON</span><span className="consent-off">OFF</span></span></span></label></section>}
+  <div className="field-save">
+   {(error||serverError)&&<p role="alert" className="error">{error||serverError}</p>}
+   {!canSave&&<p className="field-save-hint">Capture a valid business location before saving.</p>}
+   {publicForm&&!consentEnabled&&<p className="field-save-hint">Confirm permission before saving.</p>}
+   {publicForm&&<p className="field-save-hint">Saving confirms the permission above. Offline submissions are stored on this device until synchronized.</p>}
+   <button type="submit" disabled={busy||locating||!canSave||(publicForm&&!consentEnabled)}><FieldIcon name="save"/>{busy?'Saving…':'Save Business Details'}</button>
+  </div>
  </form>
 }

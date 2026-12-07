@@ -2,6 +2,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import BusinessForm from '../BusinessForm';
 import AppInstall from '../AppInstall';
+import FieldIcon from '../FieldIcon';
 import type {Business} from '../../lib/business';
 import {listRecords,saveRecord,getEditable,syncRecords} from '../../public/collection-queue';
 import type {QueueRecord,EditRecord} from '../../public/collection-queue';
@@ -92,9 +93,9 @@ export default function Collection(){
  const failed=rows.some(r=>r.error),locked=rows.some(r=>r.blocked);
  const status=syncing?'Synchronizing':failed?'Sync failed':rows.length?'Pending sync':message.includes('successfully')?'Successfully synchronized':online?'Online':'Offline';
  return <main className="collection-page">
-  <header className="collection-header"><nav className="collection-app-nav" aria-label="Collection navigation"><div className="brand">AMAANI</div><AppInstall/></nav><h1>Business registration</h1></header>
+  <header className="collection-header"><nav className="collection-app-nav" aria-label="Collection navigation"><div className="brand">AMAANI</div><AppInstall/></nav><div className="field-header collection-title-row"><h1>Collection</h1><div className="field-header-controls"><span className={'field-connection'+(online?'':' offline')} role="status"><i aria-hidden="true"/>{online?'Online':'Offline'}</span><button type="button" className="secondary field-refresh" aria-label="Refresh synchronization status" title="Refresh synchronization status" disabled={busy||syncing} onClick={()=>{void refresh().then(()=>online?sync(true):undefined).catch(()=>E('Unable to refresh the local queue.'))}}><FieldIcon name="refresh"/></button></div></div></header>
   <section className="panel collection-sync" aria-label="Synchronization">
-   <div className="sync-top"><span className={'connection-pill '+(online?'is-online':'is-offline')}><i aria-hidden="true"/>{online?'Online':'Offline'}</span><span aria-live="polite">{status} · {rows.length} pending</span></div>
+   <div className="sync-top"><strong>Synchronization</strong><span aria-live="polite">{status} · {rows.length} pending</span></div>
    <button type="button" className="secondary" disabled={!online||syncing||!rows.some(r=>!r.blocked)} onClick={()=>void sync(true)}>{syncing?'Synchronizing…':'Sync Now'}</button>
    <p className="muted">{process.env.NODE_ENV!=='production'?'Offline saving is available. Test offline reopening with a production build.':offlineReady?'Offline app ready on this device.':'Open this page online once and allow storage to prepare offline reopening.'}</p>
    {locked&&<p className="gps-failure" role="alert">A record was rejected. It remains on this device; contact the administrator. It will not overwrite server data.</p>}
