@@ -6,7 +6,7 @@ import ClusterPopup from './ClusterPopup';
 import type {Dataset,AreaGeometry} from '../../lib/territory-geo.mjs';
 import type {TerritoryPoint,ZoneStats} from '../../lib/territory-types';
 import {validGPS} from '../../lib/territory-geo.mjs';
-import {directions,distanceKm,malappuramCenter} from '../../lib/business';
+import {malappuramCenter} from '../../lib/business';
 import raw from '../../data/malappuram.json';
 const dataset=raw as unknown as Dataset;
 export const zoneColors={unknown:'#9ca3af',pending:'#dc4545',active:'#e58b28',completed:'#168653'};
@@ -19,7 +19,7 @@ function Controls({selected,zones,focus,origin,setOrigin}:{selected:string;zones
  function locate(){E('');if(!navigator.geolocation){E('GPS unavailable');return}L(true);navigator.geolocation.getCurrentPosition(p=>{const v={lat:p.coords.latitude,lng:p.coords.longitude};setOrigin(v);map.flyTo([v.lat,v.lng],Math.max(map.getZoom(),12));L(false)},e=>{E(e.message);L(false)},{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
  return <div className="territory-map-controls"><button type="button" className="secondary" onClick={fit}>Full district</button><button type="button" className="secondary" disabled={locating} onClick={locate}>{locating?'Locating…':'My location'}</button>{error&&<small role="alert">{error}</small>}</div>
 }
-function Markers({points,onBusiness,origin}:{points:TerritoryPoint[];onBusiness:(id:string)=>void;origin:{lat:number;lng:number}|null}){
+function Markers({points,onBusiness}:{points:TerritoryPoint[];onBusiness:(id:string)=>void}){
  const map=useMap();const [tick,T]=useState(0);useMapEvents({zoomend:()=>T(x=>x+1),moveend:()=>T(x=>x+1),resize:()=>T(x=>x+1)});
  const groups=useMemo(()=>{
   const zoom=map.getZoom(),visible=map.getBounds().pad(.15),cells=new Map<string,TerritoryPoint[]>();
@@ -28,8 +28,8 @@ function Markers({points,onBusiness,origin}:{points:TerritoryPoint[];onBusiness:
  },[map,points,tick]);
  return <>{groups.map(group=>{
   const p=group[0],center:[number,number]=[group.reduce((a,v)=>a+v.lat,0)/group.length,group.reduce((a,v)=>a+v.lng,0)/group.length];
-  if(group.length>1)return <CircleMarker key={group.map(x=>x._id).join(':')} center={center} radius={Math.min(23,13+Math.log2(group.length))} pathOptions={{color:'#fff',weight:2,fillColor:'#590b32',fillOpacity:.95}}><ClusterPopup businesses={group} onBusiness={onBusiness}/><ClusterLabel count={group.length}/></CircleMarker>;
-  return <CircleMarker key={p._id} center={[p.lat,p.lng]} radius={7} pathOptions={{color:'#fff',weight:2,fillOpacity:1,fillColor:p.membership!=='inside'||p.gpsReview?'#6b7280':p.verified?'#168653':'#590b32'}} eventHandlers={{click:()=>onBusiness(p._id)}}><Popup><div className="territory-popup"><strong>{p.name}</strong><span>{p.address}</span><span>{p.gpsAccuracy!=null?'Reported accuracy: ± '+p.gpsAccuracy.toFixed(1)+' m':'GPS accuracy unknown'}</span>{p.gpsReview&&<span>Location review: {p.gpsReview}</span>}<span>{p.phone||p.form1?.phone||'No phone'}</span><span>{p.monthlyOilRequirement??'Unknown'} {p.monthlyOilRequirement!=null?p.monthlyOilUnit:''} / month</span>{origin&&<span>{distanceKm(origin,p).toFixed(1)} km straight-line</span>}<a href={directions(p.lat,p.lng,'driving',origin)} target="_blank" rel="noopener noreferrer">Google Maps directions</a></div></Popup></CircleMarker>
+  if(group.length>1)return <CircleMarker key={group.map(x=>x._id).join(':')} bubblingMouseEvents={false} center={center} radius={Math.min(23,13+Math.log2(group.length))} pathOptions={{color:'#fff',weight:2,fillColor:'#590b32',fillOpacity:.95}}><ClusterPopup businesses={group}/><ClusterLabel count={group.length}/></CircleMarker>;
+  return <CircleMarker key={p._id} center={[p.lat,p.lng]} bubblingMouseEvents={false} radius={10} pathOptions={{color:'#fff',weight:2,fillOpacity:1,fillColor:p.membership!=='inside'||p.gpsReview?'#6b7280':p.verified?'#168653':'#590b32'}} eventHandlers={{click:()=>onBusiness(p._id)}}><Tooltip>{p.name} · Open lead</Tooltip></CircleMarker>
  })}</>
 }
 import {Tooltip} from 'react-leaflet';
@@ -48,7 +48,7 @@ export default function TerritoryMap({zones,points,selected,onZone,onBusiness,fo
    <GeoJSON key={key} data={dataset.localBodies} style={f=>{const z=lookup.get(f?.properties?.id);return {color:z?.id===selected?'#2563eb':'#6b7280',weight:z?.id===selected?2.5:.8,fillColor:z?.id===selected?'#2563eb':zoneColors[z?.state||'unknown'],fillOpacity:.34}}} onEachFeature={(f,layer)=>{const z=lookup.get(f.properties.id);if(z)layer.on('click',()=>onZone(z.id));}}/>
    <Controls selected={selected} zones={zones} focus={focus} origin={origin} setOrigin={O}/>
    {origin&&<CircleMarker center={[origin.lat,origin.lng]} radius={9} pathOptions={{color:'white',fillColor:'#2563eb',fillOpacity:1}}><Popup>Your location</Popup></CircleMarker>}
-   <Markers points={points} onBusiness={onBusiness} origin={origin}/>
+   <Markers points={points} onBusiness={onBusiness}/>
   </MapContainer></div>
   <div className="territory-legend">{Object.entries({...zoneColors,selected:'#2563eb'}).map(([k,c])=><span key={k}><i style={{background:c}}/>{k==='unknown'?'Target unavailable':k==='pending'?'Not started':k==='active'?'In progress':k==='completed'?'Target achieved':'Selected'}</span>)}</div>
  </div>
