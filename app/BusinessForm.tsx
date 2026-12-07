@@ -8,7 +8,7 @@ type Props={initial?:Point;publicForm?:boolean;onSave:(data:Business,consentedAt
 export default function BusinessForm({initial,publicForm=false,onSave,busy=false,serverError=''}:Props){
  const [gps,G]=useState<{lat:number;lng:number}|null>(initial?{lat:initial.lat,lng:initial.lng}:null);
  const submitting=useRef(false);
- const [consentedAt,setConsentedAt]=useState<string|null>(null);
+ const [consentEnabled,setConsentEnabled]=useState(true);
  const [locating,L]=useState(false),[error,E]=useState('');
  const [gpsError,setGpsError]=useState('');
  function locate(){
@@ -28,11 +28,11 @@ export default function BusinessForm({initial,publicForm=false,onSave,busy=false
  async function submit(e:FormEvent<HTMLFormElement>){
   e.preventDefault();E('');if(busy||submitting.current||locating)return;if(!gps){E('Capture the business location first.');return}
   const d=Object.fromEntries(new FormData(e.currentTarget));
-  if(publicForm&&(!consentedAt||d.consent!=='on')){E('Permission is required.');return}
+  if(publicForm&&(!consentEnabled||d.consent!=='on')){E('Permission is required.');return}
   const parsed=businessSchema.safeParse({...d,...gps,...(publicForm?{salesStatus:initial?.salesStatus||'new'}:{}),monthlyOilRequirement:d.monthlyOilRequirement===''?null:Number(d.monthlyOilRequirement),salesPotential:d.salesPotential===''?null:Number(d.salesPotential)});
   if(!parsed.success){E(parsed.error.issues.map(i=>i.path.join(' ')+': '+i.message).join('; '));return}
   submitting.current=true;
-  try{await onSave(parsed.data,publicForm?consentedAt||undefined:undefined)}finally{submitting.current=false}
+  try{await onSave(parsed.data,publicForm?new Date().toISOString():undefined)}finally{submitting.current=false}
  }
  const option=(x:string)=><option key={x} value={x}>{x.charAt(0).toUpperCase()+x.slice(1)}</option>;
  return <form className={publicForm?'public-business-form':undefined} onSubmit={submit} aria-busy={busy}>
@@ -56,8 +56,8 @@ export default function BusinessForm({initial,publicForm=false,onSave,busy=false
   <label>Delivery frequency<select name="deliveryFrequency" defaultValue={initial?.deliveryFrequency||'unknown'}>{frequencies.map(option)}</select></label>
   <div className="fields quantity-fields"><label>Sales potential / month<input name="salesPotential" type="number" inputMode="decimal" min="0" max="100000000" step="any" defaultValue={initial?.salesPotential??''} placeholder="Estimated quantity"/></label><label>Unit<select name="salesPotentialUnit" defaultValue={initial?.salesPotentialUnit||'litres'}>{units.map(option)}</select></label></div>
   {!publicForm&&<label>Status<select name="salesStatus" defaultValue={initial?.salesStatus||'new'}>{salesStatuses.map(option)}</select></label>}
-  {publicForm&&<label className="collection-consent"><span>I confirm permission to share these business details and location with AMAANI.</span><span className="consent-control"><input type="checkbox" name="consent" role="switch" required checked={!!consentedAt} disabled={busy} onChange={e=>setConsentedAt(e.target.checked?new Date().toISOString():null)}/><span aria-hidden="true">{consentedAt?"ON":"OFF"}</span></span></label>}
+  {publicForm&&<label className="collection-consent"><span>I confirm permission to share these business details and location with AMAANI.</span><span className="consent-control"><input type="checkbox" name="consent" role="switch" required checked={consentEnabled} disabled={busy} onChange={e=>setConsentEnabled(e.target.checked)}/><span aria-hidden="true">{consentEnabled?"ON":"OFF"}</span></span></label>}
   {(error||serverError)&&<p role="alert" className="error">{error||serverError}</p>}
-  <button type="submit" disabled={busy||locating||!gps||(publicForm&&!consentedAt)}>{busy?'Saving…':initial?'Save business details':'Submit business details'}</button>
+  <button type="submit" disabled={busy||locating||!gps||(publicForm&&!consentEnabled)}>{busy?'Saving…':publicForm?(initial?'Confirm consent & save':'Confirm consent & submit'):initial?'Save business details':'Submit business details'}</button>
  </form>
 }
