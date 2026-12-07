@@ -126,3 +126,25 @@
 @keyframes collection-gps-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .collection-page .gps-spinner { animation: none; } }
 @media (max-width: 360px) { .collection-page .collection-gps { padding: 10px; } }
+
+/* Offline queue and explicit consent. */
+.collection-page .collection-sync{margin-bottom:14px;gap:10px;padding:12px}
+.collection-page .sync-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+.collection-page .connection-pill{display:inline-flex;align-items:center;gap:6px;font-weight:650;color:var(--wine)}
+.collection-page .connection-pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.collection-page .connection-pill.is-online{color:#167344}
+.collection-page .connection-pill.is-offline{color:#965c0a}
+.collection-page .collection-sync>button{width:100%;min-height:44px}
+.collection-page .collection-sync summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--wine);font-weight:600}
+.collection-page .queue-row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);min-width:0}
+.collection-page .queue-row div{min-width:0;overflow-wrap:anywhere}
+.collection-page .queue-row small{display:block}
+.collection-page .sync-message{font-size:13px;color:var(--wine);overflow-wrap:anywhere}
+.collection-page .collection-consent{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:10px 0;cursor:pointer;font-weight:400}
+.collection-page .collection-consent>span:first-child{min-width:0;overflow-wrap:anywhere}
+.collection-page .consent-control{display:grid;justify-items:center;align-items:center;gap:2px;flex:0 0 52px;font-size:11px;color:var(--muted)}
+.collection-page .consent-control input[type=checkbox]{appearance:none;-webkit-appearance:none;width:50px!important;height:30px;min-height:30px;flex:none;margin:0;padding:0;border:1px solid #968a91;border-radius:20px;background:#e8e0e4;position:relative;cursor:pointer}
+.collection-page .consent-control input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:white;box-shadow:0 1px 3px #0002;transition:transform .15s}
+.collection-page .consent-control input[type=checkbox]:checked{background:var(--wine);border-color:var(--wine)}
+.collection-page .consent-control input[type=checkbox]:checked::after{transform:translateX(20px)}
+.collection-page .collection-privacy{margin-top:12px}
