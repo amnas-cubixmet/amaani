@@ -37,3 +37,11 @@
 .field-collection-panel-header{width:min(100%,960px);margin-inline:auto}
 .field-business-form .field-section>label{max-width:100%}
 @container field-form (min-width:580px){.field-business-form .field-section>label{max-width:calc((100% - 11px)/2)}}
+
+/* Inline validation and visible focus for both collection forms. */
+.field-business-form .field-input-error{display:block;color:#a42222;font-size:12px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
+.field-business-form input[aria-invalid="true"]:not([type=checkbox]),.field-business-form select[aria-invalid="true"],.field-business-form textarea[aria-invalid="true"]{border-color:#a42222;box-shadow:0 0 0 1px #a42222}
+.field-business-form [aria-invalid="true"]:focus-visible,.field-business-form [data-gps-validation]:focus-visible{outline:2px solid #a42222;outline-offset:3px}
+.field-business-form .field-validation-summary{margin:0;color:#a42222;font-size:13px;font-weight:600;line-height:1.4}
+.field-business-form input,.field-business-form select,.field-business-form textarea,.field-business-form [data-gps-validation]{scroll-margin-block:100px}
+.field-business-form .collection-consent:has(input[aria-invalid="true"]){outline:1px solid #a42222;outline-offset:3px;border-radius:8px}
