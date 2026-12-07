@@ -1,0 +1,39 @@
+.territory-dashboard{display:grid;gap:16px;min-width:0}
+.territory-heading,.territory-map-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.territory-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.territory-stats>div{min-width:0;padding:14px;background:#fff;border:1px solid var(--line);border-radius:12px;display:grid;gap:4px}
+.territory-stats strong{font-size:clamp(22px,3vw,32px);color:var(--wine);font-variant-numeric:tabular-nums}
+.territory-stat-toggle{justify-self:start}
+.territory-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}
+.territory-check{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;overflow-wrap:anywhere}
+.territory-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,280px);gap:12px;align-items:start}
+.territory-sidebar-closed{grid-template-columns:minmax(0,1fr) auto}
+.territory-map-column,.territory-sidebar{min-width:0;display:grid;gap:10px}
+.territory-map-wrap,.territory-sidebar{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.territory-map-wrap{display:grid;gap:10px}
+.territory-map-frame{position:relative;min-width:0}
+.territory-map{height:clamp(370px,62vh,720px);width:100%;border-radius:9px;z-index:0;background:#eae5df}
+.territory-map-controls{position:absolute;top:10px;right:10px;z-index:1000;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100% - 64px);pointer-events:none}
+.territory-map-controls button,.territory-map-controls small{pointer-events:auto;background:#fff;box-shadow:0 2px 8px #0002}
+.territory-map-controls small{flex-basis:100%;padding:6px;color:#a42222;border-radius:6px}
+.territory-map-controls button{font-size:12px;padding:8px 10px}
+.territory-fullscreen{position:fixed;inset:0;z-index:10000;border-radius:0;grid-template-rows:auto minmax(0,1fr) auto;padding:12px;background:#fff}
+.territory-fullscreen .territory-map-frame,.territory-fullscreen .territory-map{height:100%;min-height:0}
+.territory-legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px}
+.territory-legend span{display:flex;align-items:center;gap:6px}
+.territory-legend i{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.territory-zone-list,.territory-members,.territory-business-list{display:grid;gap:6px;max-height:520px;overflow:auto;min-width:0}
+.territory-zone-item{justify-content:space-between;text-align:left;gap:8px;min-width:0;width:100%}
+.territory-zone-item span:first-child{min-width:0;overflow-wrap:anywhere}
+.territory-zone-item span:last-child{flex-shrink:0}
+.territory-zone-item small{display:block}
+.territory-zone-item.selected{border-color:#2563eb;color:#1d4ed8;background:#eff6ff}
+.territory-detail{margin:0;min-width:0}
+.territory-detail progress{width:100%;accent-color:var(--wine)}
+.territory-popup{display:grid;gap:6px;max-width:220px;overflow-wrap:anywhere}
+.territory-cluster-list{display:grid;gap:4px;max-height:170px;overflow:auto}
+.territory-count.leaflet-tooltip{background:transparent;border:0;box-shadow:none;color:#fff;font-weight:700;pointer-events:none}
+.territory-count.leaflet-tooltip:before{display:none}
+@media(max-width:1100px){.territory-grid{grid-template-columns:minmax(0,1fr)}.territory-sidebar-closed{grid-template-columns:minmax(0,1fr)}.territory-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.territory-zone-list{max-height:240px}}
+@media(max-width:760px){.territory-dashboard{gap:12px}.territory-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.territory-stats>div{padding:10px}.territory-map-wrap{padding:8px}.territory-map{height:clamp(340px,57vh,560px)}.territory-filters{grid-template-columns:1fr 1fr}.territory-filters input{grid-column:1/-1}.territory-filters .territory-check{grid-column:1/-1}.territory-detail{border-radius:14px 14px 8px 8px;border-top:3px solid var(--wine)}.territory-zone-list{max-height:220px}.territory-fullscreen{padding:8px}.territory-map-controls button{font-size:11px;padding:7px 8px}}
+@media(max-width:360px){.territory-filters{grid-template-columns:1fr}.territory-map-controls{max-width:calc(100% - 58px)}.territory-map-controls button{min-height:40px}.territory-map-bar button{padding:8px 10px}}

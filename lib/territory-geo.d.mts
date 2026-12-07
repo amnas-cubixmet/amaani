@@ -1,0 +1,12 @@
+import type {Geometry,Feature,FeatureCollection,Polygon,MultiPolygon} from 'geojson';
+export type AreaGeometry=Polygon|MultiPolygon;
+export type LocalBody={id:string;name:string;ml:string;kind:string;block:string};
+export type Dataset={district:Feature<AreaGeometry>;localBodies:FeatureCollection<AreaGeometry,LocalBody>};
+export type Zone={id:string;name:string;members:string[];target:number|null;staff:string|null};
+export type Membership={kind:'invalid'|'outside'|'ambiguous'|'uncovered'|'inside';bodyId:string|null};
+export function validGPS(lat:unknown,lng:unknown):boolean;
+export function contains(geometry:AreaGeometry,x:number,y:number):number;
+export function bounds(geometry:AreaGeometry):[number,number,number,number];
+export function locator(dataset:Dataset):(lat:unknown,lng:unknown)=>Membership;
+export function coverageState(target:number|null,verified:number):'unknown'|'completed'|'active'|'pending';
+export function validatePartition(zones:Zone[],ids:string[]):boolean;

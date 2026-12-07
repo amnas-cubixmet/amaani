@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {contains,locator,bounds,coverageState,validatePartition,validGPS} from '../lib/territory-geo.mjs';
+const d=JSON.parse(readFileSync(new URL('../data/malappuram.json',import.meta.url),'utf8'));
+const ids=d.localBodies.features.map(f=>f.properties.id);
+assert.equal(ids.length,106);assert.equal(new Set(ids).size,106);
+assert.equal(d.localBodies.features.filter(f=>f.properties.kind==='municipality').length,12);
+assert.equal(d.localBodies.features.filter(f=>f.properties.kind==='gram_panchayat').length,94);
+const square={type:'Polygon',coordinates:[[[0,0],[10,0],[10,10],[0,10],[0,0]],[[2,2],[4,2],[4,4],[2,4],[2,2]]]};
+assert.equal(contains(square,1,1),1);assert.equal(contains(square,3,3),0);assert.equal(contains(square,0,5),2);assert.equal(contains(square,15,5),0);
+const find=locator(d);assert.equal(find(0,0).kind,'invalid');assert.equal(find(8.5,76.9).kind,'outside');assert.equal(find(11.05,76.07).kind,'inside');
+const zones=ids.map(id=>({id,members:[id]}));assert(validatePartition(zones,ids));assert(!validatePartition(zones.slice(1),ids));assert(!validatePartition([...zones,{id:'duplicate',members:[ids[0]]}],ids));
+assert.equal(coverageState(null,99),'unknown');assert.equal(coverageState(10,0),'pending');assert.equal(coverageState(10,1),'active');assert.equal(coverageState(10,10),'completed');
+console.log('Territory assertions passed');
+const b=bounds(d.district.geometry);const counts={inside:0,outside:0,uncovered:0,ambiguous:0,invalid:0};
+for(let x=b[0]+.005;x<b[2];x+=.01)for(let y=b[1]+.005;y<b[3];y+=.01)counts[find(y,x).kind]++;
+console.log('Approximate 0.01 degree sampling (not topology certification):',counts);
