@@ -2,6 +2,7 @@ import {NextRequest,NextResponse} from 'next/server';
 import {ObjectId} from 'mongodb';
 import {z} from 'zod';
 import {db} from '../../lib/db';
+import {businessSchema,categories} from '../../lib/business';
 import {accounts,adminEmail,login,sign,verify} from '../../lib/auth';
 export const runtime='nodejs';
 const send=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}});
@@ -10,9 +11,7 @@ const optional=z.string().trim().max(500).default('');
 const id=z.string().regex(/^[a-f0-9]{24}$/i);
 const coords=z.object({lat:z.number().min(-90).max(90),lng:z.number().min(-180).max(180)});
 const cookie='amaani_session';
-const point=coords.extend({name:str,category:z.enum(['Shop','Petrol pump','Other']),address:optional});
-const form1=z.object({owner:str,phone:z.string().trim().min(3).max(32),notes:optional});
-const form2=z.object({requirement:str,contact:optional,notes:optional});
+const point=coords.extend({name:str,category:z.enum(categories),address:optional});
 function session(req:NextRequest){return verify(req.cookies.get(cookie)?.value)}
 function safeOrigin(req:NextRequest){const origin=req.headers.get('origin');return !origin||new URL(origin).host===req.headers.get('host')}
 export async function GET(req:NextRequest){
@@ -41,7 +40,7 @@ export async function POST(req:NextRequest){
  const s=session(req);if(!s)return send({error:'Sign in required'},401);const d=await db();
  if(action==='createLocation'){
   if(s.role!=='admin')return send({error:'Forbidden'},403);
-  const v=point.parse(body);await d.collection('locations').insertOne({...v,geo:{type:'Point',coordinates:[v.lng,v.lat]},status:'pending',createdAt:new Date(),updatedAt:new Date()});return send({ok:true},201);
+  const v=point.parse(body);await d.collection('locations').insertOne({...v,geo:{type:'Point',coordinates:[v.lng,v.lat]},district:'Malappuram',salesStatus:'new',status:'pending',createdAt:new Date(),updatedAt:new Date()});return send({ok:true},201);
  }
  if(action==='createRoute'){
   if(s.role!=='admin')return send({error:'Forbidden'},403);
@@ -55,8 +54,8 @@ export async function POST(req:NextRequest){
   if(s.role==='staff'&&!await d.collection('routes').findOne({staff:s.user,stops:locationId}))return send({error:'Not assigned'},403);
   const _id=new ObjectId(locationId);const c=d.collection('locations');
   if(action==='revisit'){const r=await c.updateOne({_id},{$set:{status:'revisit',updatedAt:new Date()}});return send({ok:!!r.matchedCount},r.matchedCount?200:404)}
-  const form=z.enum(['form1','form2']).parse(body.form);const values=(form==='form1'?form1:form2).parse(body.values);const gps=coords.parse(body.gps);
-  const r=await c.updateOne({_id},[{$set:{[form]:{$literal:values},gps:{$literal:gps},updatedAt:'$$NOW',collectedBy:{$literal:s.user}}},{$set:{status:{$cond:[{$and:[{$ne:[{$ifNull:['$form1',null]},null]},{$ne:[{$ifNull:['$form2',null]},null]}]},'collected','pending']}}}]);
+  const values=businessSchema.parse(body.values);
+  const r=await c.updateOne({_id},{$set:{...values,geo:{type:'Point',coordinates:[values.lng,values.lat]},gps:{lat:values.lat,lng:values.lng},district:'Malappuram',schemaVersion:2,status:'collected',updatedAt:new Date(),collectedBy:s.user}});
   return send({ok:!!r.matchedCount},r.matchedCount?200:404);
  }
  return send({error:'Unknown action'},400);
