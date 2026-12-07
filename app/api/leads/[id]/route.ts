@@ -26,6 +26,6 @@ export async function GET(req:NextRequest,{params}:{params:Promise<{id:string}>}
   const zone=membership.bodyId?config?.zones.find(z=>z.members.includes(membership.bodyId!)):undefined;
   const areaName=membership.bodyId?names.get(membership.bodyId):undefined;
   const verified=r.status==='collected'&&r.coverageVerifiedAt instanceof Date&&r.updatedAt instanceof Date&&r.coverageVerifiedAt>=r.updatedAt;
-  return send({role:session.role,areaName,zoneName:zone?.name||(config?undefined:areaName),point:{...r,_id:r._id.toString(),membership:membership.kind,bodyId:membership.bodyId,zoneId:zone?.id||(membership.bodyId&&!config?'local:'+membership.bodyId:null),verified,gpsReview:gpsReview(r)}});
+  return send({role:session.role,areaName,zoneName:zone?.name||(config?undefined:areaName),point:{...r,_id:r._id.toString(),membership:membership.kind,bodyId:membership.bodyId,zoneId:zone?.id||(membership.bodyId&&!config?'local:'+membership.bodyId:null),verified,gpsReview:gpsReview({lat:r.lat,lng:r.lng,geo:r.geo,gps:r.gps,gpsAccuracy:r.gpsAccuracy,gpsCapturedAt:r.gpsCapturedAt,gpsMethod:r.gpsMethod})}});
  }catch(e){console.error('Lead read failed',e instanceof Error?e.name:'Error');return send({error:'Unable to load this lead. Retry when online.'},503)}
 }
