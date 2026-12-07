@@ -140,3 +140,17 @@ td small { display: block; margin-top: 4px; }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Malappuram field collection */
+.map-section { display:grid; gap:12px; min-width:0; }
+.map-frame { position:relative; min-width:0; }
+.map-reset { position:absolute; top:12px; right:12px; z-index:1000; box-shadow:0 2px 10px #0002; }
+.map-popup { display:grid; gap:8px; max-width:230px; overflow-wrap:anywhere; }
+.map-popup a.secondary { color:var(--wine); white-space:normal; }
+.map-popup button { font-size:13px; }
+.gps-box,.selected-business { display:grid; gap:12px; border:1px solid var(--line); background:#fbf8fa; padding:14px; border-radius:10px; }
+.gps-box button { justify-self:start; }
+.consent-label { display:flex; align-items:flex-start; gap:10px; font-weight:400; }
+.collection-page form > h3:not(:first-child) { border-top:1px solid var(--line); padding-top:16px; }
+.selected-business { grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+@media(max-width:760px){.selected-business{grid-template-columns:1fr}.gps-box button{width:100%;justify-self:stretch}.map-section > .toolbar button{width:100%}}
