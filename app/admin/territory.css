@@ -37,3 +37,35 @@
 @media(max-width:1100px){.territory-grid{grid-template-columns:minmax(0,1fr)}.territory-sidebar-closed{grid-template-columns:minmax(0,1fr)}.territory-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.territory-zone-list{max-height:240px}}
 @media(max-width:760px){.territory-dashboard{gap:12px}.territory-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.territory-stats>div{padding:10px}.territory-map-wrap{padding:8px}.territory-map{height:clamp(340px,57vh,560px)}.territory-filters{grid-template-columns:1fr 1fr}.territory-filters input{grid-column:1/-1}.territory-filters .territory-check{grid-column:1/-1}.territory-detail{border-radius:14px 14px 8px 8px;border-top:3px solid var(--wine)}.territory-zone-list{max-height:220px}.territory-fullscreen{padding:8px}.territory-map-controls button{font-size:11px;padding:7px 8px}}
 @media(max-width:360px){.territory-filters{grid-template-columns:1fr}.territory-map-controls{max-width:calc(100% - 58px)}.territory-map-controls button{min-height:40px}.territory-map-bar button{padding:8px 10px}}
+
+/* Compact zone detail cards; other admin detail panels remain unchanged. */
+.territory-zone-card-region{display:grid;gap:10px;min-width:0;container:zone-region / inline-size}
+.territory-zone-card-controls{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.territory-zone-card-controls button,.territory-zone-card-pages button{min-height:44px;padding:8px 12px}
+.territory-zone-card-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:stretch;min-width:0}
+@container zone-region (min-width:900px){.territory-zone-card-grid.is-browsing{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.territory-zone-card{display:flex;flex-direction:column;gap:12px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow);container:zone-card / inline-size}
+.territory-zone-card-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0;min-width:0}
+.territory-zone-card-header h3{font-size:18px;line-height:1.3;flex:1 1 110px;min-width:0;overflow-wrap:anywhere;color:var(--wine)}
+.territory-zone-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex:0 1 auto;min-width:0}
+.territory-zone-actions button{min-height:44px;padding:8px 10px;font-size:12px;gap:5px;white-space:nowrap}
+.territory-zone-card svg{flex-shrink:0}
+.territory-zone-metrics{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
+.territory-zone-metrics>div{display:flex;flex-direction:column;gap:3px;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fbf8fa}
+.territory-zone-metrics dt{color:var(--muted);font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.territory-zone-metrics dd{margin:0;font-size:clamp(20px,2.2vw,26px);line-height:1.2;font-weight:650;color:var(--wine);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@container zone-card (min-width:390px){.territory-zone-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container zone-card (max-width:350px){.territory-zone-actions{flex:1 1 100%;width:100%}}
+.territory-zone-progress{width:100%;height:6px;accent-color:var(--wine);display:block}
+.territory-zone-info{display:grid;gap:0;margin-top:auto;min-width:0}
+.territory-zone-info-row{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:9px 0 0;border-top:1px solid var(--line);min-width:0;font-size:13px}
+.territory-zone-info-row+.territory-zone-info-row{margin-top:8px}
+.territory-zone-info-label{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:500;flex-shrink:0}
+.territory-zone-info-label svg{color:var(--wine)}
+.territory-zone-oil{display:flex;align-items:center;justify-content:flex-end;gap:4px 12px;flex-wrap:wrap;min-width:0;flex:1 1 140px;color:var(--ink);overflow-wrap:anywhere}
+.territory-zone-oil strong{font-weight:650;font-variant-numeric:tabular-nums}
+.territory-zone-oil small{font-size:12px}
+.territory-zone-staff{flex:1 1 100px;text-align:right;font-weight:550;overflow-wrap:anywhere;min-width:0}
+.territory-zone-card-pages{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:760px){.territory-zone-card{padding:12px;gap:10px}.territory-zone-card-header h3{font-size:17px}.territory-zone-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.territory-zone-metrics>div{padding:8px}.territory-zone-card-controls button{width:100%}}
+@container zone-card (max-width:280px){.territory-zone-oil{justify-content:flex-start;flex-basis:100%}.territory-zone-info-row{gap:5px 8px}}
