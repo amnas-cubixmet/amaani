@@ -148,3 +148,8 @@
 .collection-page .consent-control input[type=checkbox]:checked{background:var(--wine);border-color:var(--wine)}
 .collection-page .consent-control input[type=checkbox]:checked::after{transform:translateX(20px)}
 .collection-page .collection-privacy{margin-top:12px}
+
+/* Stable SSR markup: the native checkbox controls the visual state. */
+.collection-page .consent-control .consent-on { display: none; }
+.collection-page .consent-control input:checked + .consent-state-label .consent-on { display: inline; }
+.collection-page .consent-control input:checked + .consent-state-label .consent-off { display: none; }

@@ -50,10 +50,8 @@ self.addEventListener('fetch',event=>{
    const cache=await caches.open(CACHE),key=u.pathname.replace(/\/$/,'');
    const saved=await cache.match(key);
    try{
-    const network=fetch(req,{cache:'no-store'});
-    if(!saved)return await network;
-    let timeout;
-    try{return await Promise.race([network,new Promise(resolve=>{timeout=setTimeout(()=>resolve(saved),4000)})])}finally{clearTimeout(timeout)}
+    // Prefer current HTML whenever the network responds; do not race a stale shell against a slow build.
+    return await fetch(req,{cache:'no-store'});
    }catch{return saved||new Response('Offline setup is incomplete. Reopen AMAANI while online.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}
   })());
   return;
@@ -61,11 +59,14 @@ self.addEventListener('fetch',event=>{
  if(isStatic(u)||publicFiles.includes(u.pathname)){
   event.respondWith((async()=>{
    const cache=await caches.open(CACHE),saved=await cache.match(req);
-   if(saved)return saved;
-   const res=await fetch(req);
-   let fromCollection=false;try{fromCollection=isCollection(new URL(req.referrer).pathname)}catch{}
-   if(res.ok&&!res.redirected&&(fromCollection||publicFiles.includes(u.pathname)))await cache.put(req,res.clone());
-   return res;
+   // Network first avoids mixing stale development chunks with current HTML.
+   try{
+    const res=await fetch(req,{cache:'no-cache'});
+    if(!res.ok)return res;
+    let fromCollection=false;try{fromCollection=isCollection(new URL(req.referrer).pathname)}catch{}
+    if(!res.redirected&&(saved||fromCollection||publicFiles.includes(u.pathname)))await cache.put(req,res.clone());
+    return res;
+   }catch(e){if(saved)return saved;throw e}
   })());
  }
  // No API, authenticated page, RSC data, or cross-origin response caching.

@@ -7,7 +7,7 @@ import type {QueueRecord,EditRecord} from '../../public/collection-queue';
 import './collection.css';
 
 async function registerBackground(){
- if(!('serviceWorker' in navigator))return;
+ if(process.env.NODE_ENV!=='production'||!('serviceWorker' in navigator))return;
  try{
   const reg=await navigator.serviceWorker.getRegistration('/');
   const sync=(reg as (ServiceWorkerRegistration&{sync?:{register:(tag:string)=>Promise<void>}})|undefined)?.sync;
@@ -39,6 +39,18 @@ export default function Collection(){
  },[refresh,sync]);
  useEffect(()=>{
   if(!('serviceWorker' in navigator)||!window.isSecureContext)return;
+  // Next.js development assets can change under the same URL during Fast Refresh.
+  // Retire only our collection worker; never clear IndexedDB or pending records.
+  if(process.env.NODE_ENV!=='production'){
+   void (async()=>{
+    try{
+     const reg=await navigator.serviceWorker.getRegistration('/');
+     const workers=[reg?.active,reg?.waiting,reg?.installing];
+     if(reg&&workers.some(w=>w&&new URL(w.scriptURL).pathname==='/collection-sw.js'))await reg.unregister();
+    }catch{/* Development still works without the worker. */}
+   })();
+   return;
+  }
   let active=true;
   const prepare=async()=>{
    try{
@@ -82,7 +94,7 @@ export default function Collection(){
   <section className="panel collection-sync" aria-label="Synchronization">
    <div className="sync-top"><span className={'connection-pill '+(online?'is-online':'is-offline')}><i aria-hidden="true"/>{online?'Online':'Offline'}</span><span aria-live="polite">{status} · {rows.length} pending</span></div>
    <button type="button" className="secondary" disabled={!online||syncing||!rows.some(r=>!r.blocked)} onClick={()=>void sync(true)}>{syncing?'Synchronizing…':'Sync Now'}</button>
-   <p className="muted">{offlineReady?'Offline app ready on this device.':'Open this page online once and allow storage to prepare offline reopening.'}</p>
+   <p className="muted">{process.env.NODE_ENV!=='production'?'Offline saving is available. Test offline reopening with a production build.':offlineReady?'Offline app ready on this device.':'Open this page online once and allow storage to prepare offline reopening.'}</p>
    {locked&&<p className="gps-failure" role="alert">A record was rejected. It remains on this device; contact the administrator. It will not overwrite server data.</p>}
    {rows.length>0&&<details><summary>Pending records ({rows.length})</summary>{rows.map((r,i)=><div className="queue-row" key={r.id}><div><strong>Record {i+1}</strong><small>{new Date(r.createdAt).toLocaleString()} · v{r.revision}</small>{r.error&&<small>{r.error}</small>}</div>{r.attempts===0&&!r.lease&&<button className="secondary" type="button" disabled={busy} onClick={()=>void startEdit(r)}>Edit</button>}</div>)}</details>}
    {message&&<p className="sync-message" role="status">{message}</p>}
