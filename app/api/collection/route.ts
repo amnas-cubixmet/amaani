@@ -2,11 +2,10 @@ import {NextRequest,NextResponse} from 'next/server';
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
 import {db} from '../../../lib/db';
+import {businessSchema} from '../../../lib/business';
 export const runtime='nodejs';
 const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}});
-const short=z.string().trim().min(1).max(160);
-const notes=z.string().trim().max(500).default('');
-const schema=z.object({name:short,category:z.enum(['Shop','Petrol pump','Other']),address:notes,lat:z.number().min(-90).max(90),lng:z.number().min(-180).max(180),consent:z.literal(true),form:z.discriminatedUnion('type',[z.object({type:z.literal('form1'),owner:short,phone:z.string().trim().min(3).max(32),notes}),z.object({type:z.literal('form2'),requirement:short,contact:z.string().trim().max(160),notes})])});
+const schema=businessSchema.extend({consent:z.literal(true)});
 export async function POST(req:NextRequest){
  try{
   const origin=req.headers.get('origin');
@@ -23,8 +22,8 @@ export async function POST(req:NextRequest){
    const count=await rates.findOneAndUpdate({_id:bucket+':'+window},{$inc:{count:1},$set:{expiresAt:new Date((window+2)*600000)}},{upsert:true,returnDocument:'after'});
    if((count?.count||0)>limit)return reply({error:'Submission limit reached. Please try again later.'},429);
   }
-  const {form,consent,...point}=input;const {type,...values}=form;
-  await d.collection('locations').insertOne({...point,geo:{type:'Point',coordinates:[point.lng,point.lat]},gps:{lat:point.lat,lng:point.lng},[type]:values,status:'pending',source:'public',consent,createdAt:new Date(),updatedAt:new Date()});
+  const {consent,...point}=input;
+  await d.collection('locations').insertOne({...point,geo:{type:'Point',coordinates:[point.lng,point.lat]},gps:{lat:point.lat,lng:point.lng},district:'Malappuram',status:'collected',schemaVersion:2,source:'public',consent,createdAt:new Date(),updatedAt:new Date()});
   return reply({ok:true},201);
  }catch(e){if(e instanceof z.ZodError||e instanceof SyntaxError)return reply({error:'Please check your form fields and location.'},400);console.error('Public submission failed',e instanceof Error?e.name:'Error');return reply({error:'Unable to save now. Please try again.'},503)}
 }
