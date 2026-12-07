@@ -91,3 +91,42 @@
 .cluster-popup-footer{padding:9px 10px 10px}
 .cluster-popup-card button.cluster-popup-zoom{width:100%;min-width:0;min-height:44px;padding:8px;gap:6px;font-size:13px;line-height:1.35;white-space:normal}
 .cluster-popup-card svg{flex-shrink:0}
+
+/* Scoped CRM details panel — does not alter the map or zone cards. */
+.crm-business-card{display:grid;gap:0;min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow);container:crm-card / inline-size}
+.crm-business-card svg{flex-shrink:0}
+.crm-business-header{display:grid;grid-template-columns:42px minmax(0,1fr) 44px;align-items:center;gap:10px;margin:0;padding:14px;min-width:0}
+.crm-business-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:10px;color:var(--wine);background:#f8eff4}
+.crm-business-icon svg{width:22px;height:22px}
+.crm-business-title{min-width:0}
+.crm-business-title>span{font-size:11px;color:var(--muted);font-weight:550}
+.crm-business-title h3{font-size:clamp(17px,2vw,21px);line-height:1.3;color:var(--wine);overflow-wrap:anywhere}
+.crm-business-title p{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.crm-business-card button.crm-close{width:44px;height:44px;padding:0;border-color:transparent}
+.crm-business-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;padding:0 14px;min-width:0;align-items:start}
+.crm-section{display:grid;gap:8px;min-width:0;padding:12px 0;border-top:1px solid var(--line)}
+.crm-section:last-child{grid-column:1/-1}
+.crm-section h4{display:flex;align-items:center;gap:6px;margin:0;color:var(--wine);font-size:13px;font-weight:700;line-height:1.4}
+.crm-info-grid,.crm-oil-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px;margin:0;min-width:0}
+.crm-info-grid .crm-wide{grid-column:1/-1}
+.crm-info,.crm-oil-grid>div{min-width:0}
+.crm-info dt,.crm-oil-grid dt{display:flex;align-items:center;gap:5px;font-size:12px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.crm-info dt svg{width:14px;height:14px;color:var(--wine)}
+.crm-info dd,.crm-oil-grid dd{margin:3px 0 0;font-size:14px;font-weight:550;line-height:1.4;overflow-wrap:anywhere;color:var(--ink)}
+.crm-info dd a{color:var(--wine);text-underline-offset:3px}
+.crm-oil-grid{gap:6px}
+.crm-oil-grid>div{background:#fbf8fa;border:1px solid var(--line);border-radius:8px;padding:9px}
+.crm-oil-grid dd{font-weight:650;color:var(--wine);font-variant-numeric:tabular-nums}
+.crm-status{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600}
+.crm-status::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+.crm-ok{color:#167344}.crm-review{color:#965c0a}
+.crm-location-warning{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid #ecd8ba;border-radius:8px;color:#81540a;background:#fffbf3;font-size:12px;line-height:1.45;min-width:0}
+.crm-location-warning>div{min-width:0;overflow-wrap:anywhere}
+.crm-location-warning strong{font-weight:650}
+.crm-location-warning p{margin:2px 0 0}
+.crm-business-card button.crm-verify{justify-self:start;min-height:44px;font-size:12px;padding:8px 12px;white-space:normal}
+.crm-business-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);padding:12px 14px;min-width:0}
+.crm-business-actions>*{min-width:0;min-height:44px;padding:8px;white-space:normal;font-size:13px}
+@container crm-card (min-width:740px){.crm-section:last-child .crm-info-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container crm-card (max-width:660px){.crm-business-body{grid-template-columns:minmax(0,1fr);padding:0 12px}.crm-business-header{padding:12px}.crm-section{padding:10px 0}.crm-business-actions{padding:10px 12px}}
+@container crm-card (max-width:300px){.crm-business-header{grid-template-columns:34px minmax(0,1fr) 44px;gap:6px}.crm-business-icon{width:34px;height:34px}.crm-info-grid{gap:8px}.crm-oil-grid>div{padding:7px}.crm-business-actions>*{gap:4px;font-size:12px}}

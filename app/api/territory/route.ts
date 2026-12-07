@@ -23,7 +23,7 @@ export async function GET(req:NextRequest){
   const d=await db(),config=await d.collection<Config>('territory_config').findOne({_id:'malappuram'});
   const zones=config?.zones||defaults;
   if(!validatePartition(zones,ids))return send({error:'Invalid stored territory partition; contact administrator'},409);
-  const rows=await d.collection('locations').find({},{projection:{name:1,category:1,address:1,lat:1,lng:1,geo:1,gps:1,gpsAccuracy:1,gpsCapturedAt:1,gpsMethod:1,status:1,phone:1,owner:1,'form1.phone':1,'form1.owner':1,monthlyOilRequirement:1,monthlyOilUnit:1,currentOilBrand:1,salesStatus:1,updatedAt:1,createdAt:1,coverageVerifiedAt:1,coverageVerifiedBy:1,collectedBy:1,clientSubmissionId:1},readConcern:{level:'majority'}}).limit(20001).toArray();
+  const rows=await d.collection('locations').find({},{projection:{name:1,category:1,address:1,lat:1,lng:1,geo:1,gps:1,gpsAccuracy:1,gpsCapturedAt:1,gpsMethod:1,status:1,phone:1,owner:1,'form1.phone':1,'form1.owner':1,monthlyOilRequirement:1,monthlyOilUnit:1,currentOilBrand:1,purchaseMethod:1,deliveryFrequency:1,salesPotential:1,salesPotentialUnit:1,salesStatus:1,updatedAt:1,createdAt:1,coverageVerifiedAt:1,coverageVerifiedBy:1,collectedBy:1,clientSubmissionId:1},readConcern:{level:'majority'}}).limit(20001).toArray();
   if(rows.length>20000)return send({error:'Coverage dataset exceeds 20,000 records. Server pagination is required before reporting complete analytics.'},503);
   const zoneFor=new Map(zones.flatMap(z=>z.members.map(id=>[id,z.id] as const)));
   const stats=new Map(zones.map(z=>[z.id,{...z,count:0,collected:0,verified:0,litres:0,tins:0,unknownOil:0}]));
