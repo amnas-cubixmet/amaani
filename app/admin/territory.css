@@ -31,7 +31,6 @@
 .territory-detail{margin:0;min-width:0}
 .territory-detail progress{width:100%;accent-color:var(--wine)}
 .territory-popup{display:grid;gap:6px;max-width:220px;overflow-wrap:anywhere}
-.territory-cluster-list{display:grid;gap:4px;max-height:170px;overflow:auto}
 .territory-count.leaflet-tooltip{background:transparent;border:0;box-shadow:none;color:#fff;font-weight:700;pointer-events:none}
 .territory-count.leaflet-tooltip:before{display:none}
 @media(max-width:1100px){.territory-grid{grid-template-columns:minmax(0,1fr)}.territory-sidebar-closed{grid-template-columns:minmax(0,1fr)}.territory-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.territory-zone-list{max-height:240px}}
@@ -69,3 +68,26 @@
 .territory-zone-card-pages{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
 @media(max-width:760px){.territory-zone-card{padding:12px;gap:10px}.territory-zone-card-header h3{font-size:17px}.territory-zone-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.territory-zone-metrics>div{padding:8px}.territory-zone-card-controls button{width:100%}}
 @container zone-card (max-width:280px){.territory-zone-oil{justify-content:flex-start;flex-basis:100%}.territory-zone-info-row{gap:5px 8px}}
+
+/* Cluster popup only: avoid Leaflet's intrinsic shrink-to-fit text layout. */
+.amaani-cluster-popup .leaflet-popup-content-wrapper{padding:0;border-radius:14px;background:var(--surface);box-shadow:0 6px 24px rgba(61,8,35,.19);text-align:left}
+.amaani-cluster-popup .leaflet-popup-content{margin:0;line-height:1.4;overflow-wrap:normal}
+.amaani-cluster-popup .leaflet-popup-tip{background:var(--surface)}
+.leaflet-container .amaani-cluster-popup a.leaflet-popup-close-button{top:5px;right:5px;width:44px;height:44px;display:grid;place-items:center;font:400 23px/1 system-ui,sans-serif;color:var(--muted);border-radius:8px;text-decoration:none}
+.leaflet-container .amaani-cluster-popup a.leaflet-popup-close-button:hover{color:var(--wine);background:#f8f1f5}
+.cluster-popup-card{display:grid;min-width:0;max-width:100%;font-size:13px;color:var(--ink)}
+.cluster-popup-heading{display:flex;align-items:center;gap:8px;padding:10px 54px 10px 12px;min-height:54px;min-width:0}
+.cluster-popup-heading h3{font-size:15px;line-height:1.3;font-weight:700;color:var(--wine);min-width:0;overflow-wrap:break-word}
+.cluster-popup-icon{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:8px;color:var(--wine);background:#f8eff4}
+.cluster-popup-list{margin:0;padding:0 8px;list-style:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;min-width:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cluster-popup-list li{margin:0;padding:0;min-width:0}
+.cluster-popup-list li+li{border-top:1px solid var(--line)}
+.cluster-popup-card button.cluster-popup-business{width:100%;min-width:0;min-height:44px;height:auto;display:grid;grid-template-columns:20px minmax(0,1fr) 16px;gap:8px;align-items:center;justify-content:stretch;padding:7px 4px;background:transparent;border:0;border-radius:6px;color:var(--ink);font-size:13px;font-weight:550;text-align:left;line-height:1.4}
+.cluster-popup-card button.cluster-popup-business:hover{background:#fbf5f8;color:var(--wine)}
+.cluster-popup-card button.cluster-popup-business:focus-visible{outline-offset:-2px}
+.cluster-popup-name{min-width:0;white-space:normal;word-break:normal;overflow-wrap:break-word}
+.cluster-popup-store,.cluster-popup-chevron{display:grid;place-items:center;color:var(--wine)}
+.cluster-popup-chevron svg{width:15px;height:15px}
+.cluster-popup-footer{padding:9px 10px 10px}
+.cluster-popup-card button.cluster-popup-zoom{width:100%;min-width:0;min-height:44px;padding:8px;gap:6px;font-size:13px;line-height:1.35;white-space:normal}
+.cluster-popup-card svg{flex-shrink:0}
