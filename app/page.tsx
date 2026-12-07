@@ -1,31 +1,36 @@
-'use client';
-import {useEffect,useState,FormEvent} from 'react';
-import dynamic from 'next/dynamic';
-import type {Point,Route,User} from '../lib/types';
-const Map=dynamic(()=>import('./Map'),{ssr:false,loading:()=> <div className="map skeleton">Loading map…</div>});
-const localDate=()=>new Date().toLocaleDateString('en-CA');
-const navigate=(p:Point,mode='driving')=>'https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng+'&travelmode='+mode;
-async function request(body:Record<string,unknown>){const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error||'Request failed');return j}
-export default function Home(){
- const [user,U]=useState<User|null>(null),[points,P]=useState<Point[]>([]),[routes,R]=useState<Route[]>([]),[staff,S]=useState<string[]>([]),[ready,Ready]=useState(false),[err,E]=useState(''),[busy,B]=useState(false),[tab,T]=useState('Dashboard'),[search,Q]=useState(''),[filter,F]=useState('all'),[selected,Sel]=useState(''),[order,O]=useState<string[]>([]),[pick,K]=useState<{lat:number;lng:number}|null>(null),[gps,G]=useState<{lat:number;lng:number}|null>(null),[form,Form]=useState<'form1'|'form2'>('form1');
- async function load(){const r=await fetch('/api',{cache:'no-store'});if(r.status===401){U(null);return}const j=await r.json();if(!r.ok)throw new Error(j.error);U(j.user);P(j.locations);R(j.routes);S(j.staff)}
- useEffect(()=>{load().catch(e=>E(e.message)).finally(()=>Ready(true))},[]);
- async function run(body:Record<string,unknown>){B(true);E('');try{await request(body);await load();return true}catch(e){E(e instanceof Error?e.message:'Request failed');return false}finally{B(false)}}
- function locate(set:(v:{lat:number;lng:number})=>void){E('');if(!navigator.geolocation){E('GPS not supported');return}navigator.geolocation.getCurrentPosition(p=>set({lat:p.coords.latitude,lng:p.coords.longitude}),e=>E('GPS: '+e.message),{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
- const current=points.find(p=>p._id===selected);
- const shown=points.filter(p=>(filter==='all'||p.status===filter)&&[p.name,p.address,p.category,p.form1?.phone].join(' ').toLowerCase().includes(search.toLowerCase()));
- function choose(id:string){Sel(id);G(null)}
- function submitLogin(e:FormEvent<HTMLFormElement>){e.preventDefault();const d=new FormData(e.currentTarget);void run({action:'login',user:d.get('user'),password:d.get('password')})}
- function exportCSV(){const quote=(v:unknown)=>'"'+String(v??'').replace(/^[\s]*[=+@-]/,"'$&").replace(/"/g,'""')+'"';const rows=[['Name','Category','Address','Latitude','Longitude','Status','Owner','Phone'],...shown.map(p=>[p.name,p.category,p.address,p.lat,p.lng,p.status,p.form1?.owner,p.form1?.phone])];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(quote).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}));a.download='amaani-locations.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
- if(!ready)return <main className="login">Loading AMAANI…</main>;
- if(!user)return <main className="login"><div className="loginbox"><Brand/><p className="muted">Field operations workspace</p><h1>Welcome back</h1><form onSubmit={submitLogin}><label>Username<input name="user" required autoComplete="username"/></label><label>Password<input name="password" type="password" required autoComplete="current-password"/></label><button disabled={busy}>Sign in</button></form>{err&&<p role="alert" className="error">{err}</p>}</div></main>;
- const collected=points.filter(p=>p.status==='collected').length;
- return <div className="shell"><aside><Brand/><p className="eyebrow">WORKSPACE</p>{['Dashboard','Locations','Routes','Collection'].map(t=><button key={t} className={tab===t?'nav active':'nav'} onClick={()=>T(t)}>{t}</button>)}<div className="spacer"/><small>{user.user} · {user.role}</small><button className="nav" onClick={()=>void run({action:'logout'})}>Sign out</button></aside><main><header><div><p className="eyebrow">FIELD OPERATIONS</p><h1>{tab}</h1></div><button className="secondary" onClick={()=>load().catch(e=>E(e.message))}>Refresh</button></header>{err&&<p className="error" role="alert">{err}</p>}
- {(tab==='Dashboard'||tab==='Locations')&&<><div className="stats">{[['Locations',points.length],['Collected',collected],['Outstanding',points.length-collected],['Routes',routes.length]].map(([a,b])=><section key={a}><span>{a}</span><strong>{b}</strong></section>)}</div><div className="panel"><div className="toolbar"><h2>Location map</h2><input aria-label="Search locations" placeholder="Search locations" value={search} onChange={e=>Q(e.target.value)}/><select aria-label="Filter status" value={filter} onChange={e=>F(e.target.value)}>{['all','pending','collected','revisit'].map(x=><option key={x}>{x}</option>)}</select></div><Map points={shown} order={order} onPick={(lat,lng)=>{if(user.role==='admin')K({lat,lng})}} onSelect={choose}/><p className="legend"><span className="red">● Pending</span><span className="green">● Collected</span><span className="orange">● Revisit</span><span>Blue dashed: stop order only</span></p></div></>}
- {tab==='Locations'&&user.role==='admin'&&<section className="panel"><h2>Add location</h2><p className="muted">Click the map, enter coordinates, or capture GPS.</p><form key={pick?pick.lat+','+pick.lng:'new'} onSubmit={async e=>{e.preventDefault();const d=new FormData(e.currentTarget);if(await run({action:'createLocation',name:d.get('name'),category:d.get('category'),address:d.get('address'),lat:Number(d.get('lat')),lng:Number(d.get('lng'))}))K(null)}}><div className="fields"><label>Name<input name="name" required/></label><label>Category<select name="category"><option>Shop</option><option>Petrol pump</option><option>Other</option></select></label><label>Address<input name="address"/></label><label>Latitude<input name="lat" type="number" step="any" required defaultValue={pick?.lat}/></label><label>Longitude<input name="lng" type="number" step="any" required defaultValue={pick?.lng}/></label></div><div className="toolbar"><button type="button" className="secondary" onClick={()=>locate(K)}>Use GPS</button><button disabled={busy}>Save location</button></div></form></section>}
- {(tab==='Dashboard'||tab==='Locations')&&<section className="panel"><div className="toolbar"><h2>Locations</h2>{user.role==='admin'&&<button className="secondary" onClick={exportCSV}>Export CSV</button>}</div><div className="tablewrap"><table><thead><tr><th>Name</th><th>Category</th><th>Status</th><th>Action</th></tr></thead><tbody>{shown.map(p=><tr key={p._id}><td>{p.name}<small>{p.address}</small></td><td>{p.category}</td><td><span className={'tag '+p.status}>{p.status}</span></td><td><button className="secondary" onClick={()=>{choose(p._id);T('Collection')}}>Open</button></td></tr>)}</tbody></table>{!shown.length&&<p className="muted">No locations found.</p>}</div></section>}
- {tab==='Routes'&&<>{user.role==='admin'&&<section className="panel"><h2>Plan a route</h2><p className="muted">Choose stops in visit order. This does not calculate a road route.</p><Map points={points} order={order} onPick={()=>{}} onSelect={id=>O(prev=>prev.includes(id)?prev: [...prev,id])}/><form onSubmit={async e=>{e.preventDefault();const d=new FormData(e.currentTarget);if(await run({action:'createRoute',name:d.get('name'),staff:d.get('staff'),date:d.get('date'),stops:order}))O([])}}><div className="fields"><label>Route name<input name="name" required/></label><label>Staff<select name="staff" required><option value="">Select staff</option>{staff.map(s=><option key={s}>{s}</option>)}</select></label><label>Date<input name="date" type="date" required defaultValue={localDate()}/></label><label>Add stop<select value="" onChange={e=>{if(e.target.value&&!order.includes(e.target.value))O([...order,e.target.value])}}><option value="">Select location</option>{points.map(p=><option key={p._id} value={p._id}>{p.name}</option>)}</select></label></div>{order.map((id,i)=><div className="stop" key={id}><span>{i+1}. {points.find(p=>p._id===id)?.name}</span><button type="button" className="secondary" disabled={i===0} onClick={()=>O(a=>{const b=[...a];[b[i-1],b[i]]=[b[i],b[i-1]];return b})}>↑</button><button type="button" className="secondary" onClick={()=>O(a=>a.filter(x=>x!==id))}>Remove</button></div>)}<button disabled={busy||!order.length}>Assign route</button></form></section>}<section className="panel"><h2>Assigned routes</h2>{routes.map(r=>{const done=r.stops.filter(id=>points.find(p=>p._id===id)?.status==='collected').length;return <article className="route" key={r._id}><h3>{r.name}</h3><p>{r.date} · {r.staff} · {done}/{r.stops.length} collected</p><progress value={done} max={r.stops.length}/>{r.stops.map((id,i)=>{const p=points.find(x=>x._id===id);return p&&<div className="stop" key={id}><span>{i+1}. {p.name} · {p.status}</span><a className="secondary" href={navigate(p)} target="_blank" rel="noreferrer">Navigate</a><button className="secondary" onClick={()=>{choose(id);T('Collection')}}>Collect</button></div>})}</article>})}{!routes.length&&<p className="muted">No assigned routes.</p>}</section></>}
- {tab==='Collection'&&<section className="panel"><h2>Collect field data</h2><label>Location<select value={selected} onChange={e=>choose(e.target.value)}><option value="">Select location</option>{points.map(p=><option key={p._id} value={p._id}>{p.name} · {p.status}</option>)}</select></label>{current&&<><div className="toolbar"><a href={navigate(current)} target="_blank" rel="noreferrer" className="secondary">Driving directions</a><a href={navigate(current,'walking')} target="_blank" rel="noreferrer" className="secondary">Walking directions</a></div><div className="toolbar"><button className={form==='form1'?'':'secondary'} onClick={()=>Form('form1')}>Form 1 {current.form1?'✓':''}</button><button className={form==='form2'?'':'secondary'} onClick={()=>Form('form2')}>Form 2 {current.form2?'✓':''}</button></div><form key={current._id+form} onSubmit={async e=>{e.preventDefault();if(!gps){E('Capture GPS before submitting');return}const d=new FormData(e.currentTarget);if(await run({action:'submit',locationId:current._id,form,values:Object.fromEntries(d),gps}))G(null)}}>{form==='form1'?<><label>Owner / contact name<input name="owner" required defaultValue={current.form1?.owner}/></label><label>Phone<input name="phone" type="tel" required defaultValue={current.form1?.phone}/></label><label>Notes<textarea name="notes" defaultValue={current.form1?.notes}/></label></>:<><label>Requirement / enquiry<input name="requirement" required defaultValue={current.form2?.requirement}/></label><label>Contact reference<input name="contact" defaultValue={current.form2?.contact}/></label><label>Notes<textarea name="notes" defaultValue={current.form2?.notes}/></label></>}<div className="toolbar"><button type="button" className="secondary" onClick={()=>locate(G)}>{gps?'GPS captured ✓':'Capture current GPS'}</button><button disabled={busy||!gps}>Submit {form==='form1'?'Form 1':'Form 2'}</button><button type="button" className="secondary" disabled={busy} onClick={()=>void run({action:'revisit',locationId:current._id})}>Mark revisit</button></div>{gps&&<small>{gps.lat.toFixed(5)}, {gps.lng.toFixed(5)}</small>}</form></>}</section>}
- </main></div>
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'AMAANI Foods | Coming Soon',
+  description: 'AMAANI Foods — Coming soon.',
+  robots: { index: true, follow: true },
+};
+
+export default function ComingSoonPage() {
+  return (
+    <main className="public-coming-soon">
+      <div className="public-coming-soon__content">
+        <p className="public-coming-soon__brand">AMAANI <span>FOODS</span></p>
+        <div className="public-coming-soon__rule" aria-hidden="true" />
+        <h1>Coming Soon</h1>
+      </div>
+      <style>{`
+        .public-coming-soon {
+          min-height: 100vh;
+          min-height: 100svh;
+          display: grid;
+          place-items: center;
+          padding: 24px;
+          text-align: center;
+          background: #F8F4EF;
+          color: #590B32;
+        }
+        .public-coming-soon__content { display: grid; justify-items: center; gap: 24px; }
+        .public-coming-soon__brand { font-size: clamp(18px, 3vw, 24px); font-weight: 800; letter-spacing: .24em; }
+        .public-coming-soon__brand span { font-size: .7em; font-weight: 600; letter-spacing: .18em; display: block; margin-top: 8px; }
+        .public-coming-soon__rule { height: 1px; width: 44px; background: #B57987; }
+        .public-coming-soon h1 { font-size: clamp(44px, 9vw, 96px); font-weight: 600; letter-spacing: -.055em; line-height: 1.05; }
+      `}</style>
+    </main>
+  );
 }
-function Brand(){return <div className="brand"><svg viewBox="0 0 100 100" width="38" height="38" aria-hidden="true"><path d="M30 76H47V61H30V28H72V76H86V27Q86 14 72 14H28Q14 14 14 28V62Q14 76 30 76Z" fill="currentColor"/></svg><span>AMAANI</span></div>}
