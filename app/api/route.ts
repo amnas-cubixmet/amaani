@@ -1,0 +1,64 @@
+import {NextRequest,NextResponse} from 'next/server';
+import {ObjectId} from 'mongodb';
+import {z} from 'zod';
+import {db} from '../../lib/db';
+import {accounts,login,sign,verify} from '../../lib/auth';
+export const runtime='nodejs';
+const send=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}});
+const str=z.string().trim().min(1).max(160);
+const optional=z.string().trim().max(500).default('');
+const id=z.string().regex(/^[a-f0-9]{24}$/i);
+const coords=z.object({lat:z.number().min(-90).max(90),lng:z.number().min(-180).max(180)});
+const cookie='amaani_session';
+const point=coords.extend({name:str,category:z.enum(['Shop','Petrol pump','Other']),address:optional});
+const form1=z.object({owner:str,phone:z.string().trim().min(3).max(32),notes:optional});
+const form2=z.object({requirement:str,contact:optional,notes:optional});
+function session(req:NextRequest){return verify(req.cookies.get(cookie)?.value)}
+function safeOrigin(req:NextRequest){const origin=req.headers.get('origin');return !origin||new URL(origin).host===req.headers.get('host')}
+export async function GET(req:NextRequest){
+ const s=session(req);if(!s)return send({error:'Sign in required'},401);
+ try{
+ const d=await db();const routes=await d.collection('routes').find(s.role==='admin'?{}:{staff:s.user}).sort({date:-1}).limit(1000).toArray();
+ const filter=s.role==='admin'?{}:{_id:{$in:routes.flatMap(r=>r.stops as string[]).filter(ObjectId.isValid).map(x=>new ObjectId(x))}};
+ const locations=await d.collection('locations').find(filter).sort({createdAt:-1}).limit(5000).toArray();
+ return send({user:{user:s.user,role:s.role},locations,routes,staff:s.role==='admin'?Object.keys(accounts()).filter(x=>x!=='admin'):[]});
+ }catch(e){console.error('Database read failed',e instanceof Error?e.name:'Error');return send({error:'Database unavailable. Check server configuration.'},503)}
+}
+export async function POST(req:NextRequest){
+ try{
+ if(!safeOrigin(req))return send({error:'Invalid origin'},403);
+ const body=await req.json();const action=z.string().parse(body.action);
+ if(action==='login'){
+  const input=z.object({user:str,password:z.string().max(256)}).parse(body);
+  const d=await db();const key='login:'+input.user.toLowerCase();const window=Math.floor(Date.now()/600000);
+  const attempt=await d.collection('login_attempts').findOneAndUpdate({_id:new ObjectId(Buffer.from(require('node:crypto').createHash('sha256').update(key+window).digest().subarray(0,12)))},{$inc:{count:1},$set:{expiresAt:new Date((window+2)*600000)}},{upsert:true,returnDocument:'after'});
+  if((attempt?.count||0)>15)return send({error:'Too many attempts; try again later.'},429);
+  await d.collection('login_attempts').createIndex({expiresAt:1},{expireAfterSeconds:0});
+  const s=login(input.user,input.password);if(!s)return send({error:'Invalid credentials'},401);
+  const res=send({ok:true});res.cookies.set(cookie,sign(s),{httpOnly:true,sameSite:'strict',secure:process.env.NODE_ENV==='production',path:'/',maxAge:28800});return res;
+ }
+ if(action==='logout'){const r=send({ok:true});r.cookies.delete(cookie);return r}
+ const s=session(req);if(!s)return send({error:'Sign in required'},401);const d=await db();
+ if(action==='createLocation'){
+  if(s.role!=='admin')return send({error:'Forbidden'},403);
+  const v=point.parse(body);await d.collection('locations').insertOne({...v,geo:{type:'Point',coordinates:[v.lng,v.lat]},status:'pending',createdAt:new Date(),updatedAt:new Date()});return send({ok:true},201);
+ }
+ if(action==='createRoute'){
+  if(s.role!=='admin')return send({error:'Forbidden'},403);
+  const v=z.object({name:str,staff:str,date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),stops:z.array(id).min(1).max(200)}).parse(body);
+  if(v.staff==='admin'||!Object.hasOwn(accounts(),v.staff))return send({error:'Unknown staff account'},400);
+  const stops=[...new Set(v.stops)];if(await d.collection('locations').countDocuments({_id:{$in:stops.map(x=>new ObjectId(x))}})!==stops.length)return send({error:'Unknown location'},400);
+  await d.collection('routes').insertOne({...v,stops,createdAt:new Date()});return send({ok:true},201);
+ }
+ if(action==='submit'||action==='revisit'){
+  const locationId=id.parse(body.locationId);
+  if(s.role==='staff'&&!await d.collection('routes').findOne({staff:s.user,stops:locationId}))return send({error:'Not assigned'},403);
+  const _id=new ObjectId(locationId);const c=d.collection('locations');
+  if(action==='revisit'){const r=await c.updateOne({_id},{$set:{status:'revisit',updatedAt:new Date()}});return send({ok:!!r.matchedCount},r.matchedCount?200:404)}
+  const form=z.enum(['form1','form2']).parse(body.form);const values=(form==='form1'?form1:form2).parse(body.values);const gps=coords.parse(body.gps);
+  const r=await c.updateOne({_id},[{$set:{[form]:{$literal:values},gps:{$literal:gps},updatedAt:'$$NOW',collectedBy:{$literal:s.user}}},{$set:{status:{$cond:[{$and:[{$ne:[{$ifNull:['$form1',null]},null]},{$ne:[{$ifNull:['$form2',null]},null]}]},'collected','pending']}}}]);
+  return send({ok:!!r.matchedCount},r.matchedCount?200:404);
+ }
+ return send({error:'Unknown action'},400);
+ }catch(e){if(e instanceof z.ZodError)return send({error:e.issues.map(i=>i.path.join('.')+': '+i.message).join('; ')},400);console.error('Request failed',e instanceof Error?e.name:'Error');return send({error:'Request failed. Check configuration.'},503)}
+}
