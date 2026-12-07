@@ -1,5 +1,17 @@
-import type {Metadata} from 'next';
+import type { Metadata } from 'next';
+import { Inter, Manrope } from 'next/font/google';
 import 'leaflet/dist/leaflet.css';
 import './globals.css';
-export const metadata:Metadata={title:'AMAANI | Field Operations',description:'Location-based data collection and route management',robots:{index:false,follow:false}};
-export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en"><body>{children}</body></html>}
+
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope', display: 'swap' });
+
+export const metadata: Metadata = {
+  title: 'AMAANI | Field Operations',
+  description: 'Location-based data collection and route management',
+  robots: { index: false, follow: false },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="en" className={inter.variable + ' ' + manrope.variable}><body>{children}</body></html>;
+}
