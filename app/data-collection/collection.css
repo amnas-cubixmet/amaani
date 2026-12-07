@@ -1,0 +1,103 @@
+/* Shared by /collection and /data-collection; no global layout changes. */
+.collection-page {
+  width: min(100%, 720px);
+  margin-inline: auto;
+  padding: 16px max(12px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.collection-page .collection-header {
+  display: grid;
+  justify-content: start;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.collection-page .collection-header .brand {
+  color: var(--wine);
+  font-size: 19px;
+  letter-spacing: .12em;
+}
+.collection-page .collection-header h1 {
+  margin: 0;
+  font-size: clamp(23px, 4vw, 30px);
+  line-height: 1.25;
+}
+.collection-page .panel {
+  margin: 0;
+  padding: 14px;
+  min-width: 0;
+  gap: 12px;
+  border-radius: 12px;
+}
+.collection-page .public-business-form {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.collection-page .public-business-form > *,
+.collection-page .public-business-form label,
+.collection-page .quantity-fields > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.collection-page .public-business-form h3 {
+  font-size: 16px;
+  line-height: 1.4;
+  letter-spacing: -.015em;
+}
+.collection-page .public-business-form > h3:not(:first-child) {
+  padding-top: 14px;
+  margin-top: 4px;
+}
+.collection-page .public-business-form label {
+  font-size: 14px;
+  line-height: 1.45;
+  gap: 6px;
+}
+.collection-page .public-business-form input:not([type=checkbox]),
+.collection-page .public-business-form select,
+.collection-page .public-business-form textarea {
+  font-size: 16px;
+  min-height: 48px;
+  padding: 11px 12px;
+  max-width: 100%;
+  border-radius: 9px;
+}
+.collection-page .public-business-form textarea {
+  min-height: 84px;
+}
+.collection-page .quantity-fields {
+  grid-template-columns: minmax(0, 1fr) minmax(88px, 30%);
+  align-items: end;
+  gap: 8px;
+}
+.collection-page .gps-box {
+  gap: 9px;
+  padding: 12px;
+}
+.collection-page .gps-box button,
+.collection-page .public-business-form > button,
+.collection-page .collection-success button {
+  width: 100%;
+  min-height: 48px;
+  justify-self: stretch;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.collection-page .consent-label {
+  min-height: 44px;
+  gap: 10px;
+  padding-block: 6px;
+  cursor: pointer;
+}
+.collection-page .public-business-form .error {
+  margin: 0;
+  font-size: 13px;
+}
+.collection-page .collection-success {
+  gap: 12px;
+}
+@media (min-width: 768px) {
+  .collection-page { padding: 26px 24px; }
+  .collection-page .collection-header { margin-bottom: 18px; }
+  .collection-page .panel { padding: 24px; }
+  .collection-page .public-business-form { gap: 16px; }
+  .collection-page .quantity-fields { gap: 12px; }
+}
