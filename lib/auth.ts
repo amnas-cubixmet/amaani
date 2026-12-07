@@ -3,7 +3,7 @@ export type Session={user:string;role:'admin'|'staff';exp:number};
 function secret(){const s=process.env.AUTH_SECRET;if(!s||s.length<32)throw new Error('AUTH_SECRET missing');return s}
 function equal(a:string,b:string){const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y)}
 export function adminEmail(){return (process.env.ADMIN_EMAIL||'').trim().toLowerCase()}
-export function accounts():Record<string,string>{try{const input=JSON.parse(process.env.STAFF_ACCOUNTS_JSON||'{}');return Object.fromEntries(Object.entries(input).filter(([k,v])=>k.includes('@')&&typeof v==='string').map(([k,v])=>[k.trim().toLowerCase(),v])) as Record<string,string>}catch{return {}}}
+export function accounts():Record<string,string>{try{const input=JSON.parse(process.env.STAFF_ACCOUNTS_JSON||'{}');return Object.fromEntries(Object.entries(input).filter(([k,v])=>k.trim().length>0&&typeof v==='string').map(([k,v])=>[k.trim().toLowerCase(),v])) as Record<string,string>}catch{return {}}}
 export function login(user:string,password:string,remember=false):Session|null{
  user=user.trim().toLowerCase();
  const admin=!!adminEmail()&&user===adminEmail();
