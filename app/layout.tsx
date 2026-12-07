@@ -10,6 +10,7 @@ const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope', displa
 export const metadata: Metadata = {
   title: 'AMAANI | Field Operations',
   description: 'Location-based data collection and route management',
+  icons: { apple: [{ url: '/collection-apple-180.png', sizes: '180x180', type: 'image/png' }] },
   robots: { index: false, follow: false },
 };
 
