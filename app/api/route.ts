@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from 'next/server';
 import {ObjectId} from 'mongodb';
 import {z} from 'zod';
 import {db} from '../../lib/db';
-import {accounts,login,sign,verify} from '../../lib/auth';
+import {accounts,adminEmail,login,sign,verify} from '../../lib/auth';
 export const runtime='nodejs';
 const send=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const str=z.string().trim().min(1).max(160);
@@ -21,7 +21,7 @@ export async function GET(req:NextRequest){
  const d=await db();const routes=await d.collection('routes').find(s.role==='admin'?{}:{staff:s.user}).sort({date:-1}).limit(1000).toArray();
  const filter=s.role==='admin'?{}:{_id:{$in:routes.flatMap(r=>r.stops as string[]).filter(ObjectId.isValid).map(x=>new ObjectId(x))}};
  const locations=await d.collection('locations').find(filter).sort({createdAt:-1}).limit(5000).toArray();
- return send({user:{user:s.user,role:s.role},locations,routes,staff:s.role==='admin'?Object.keys(accounts()).filter(x=>x!=='admin'):[]});
+ return send({user:{user:s.user,role:s.role},locations,routes,staff:s.role==='admin'?Object.keys(accounts()).filter(x=>x!==adminEmail()):[]});
  }catch(e){console.error('Database read failed',e instanceof Error?e.name:'Error');return send({error:'Database unavailable. Check server configuration.'},503)}
 }
 export async function POST(req:NextRequest){
@@ -29,13 +29,13 @@ export async function POST(req:NextRequest){
  if(!safeOrigin(req))return send({error:'Invalid origin'},403);
  const body=await req.json();const action=z.string().parse(body.action);
  if(action==='login'){
-  const input=z.object({user:str,password:z.string().max(256)}).parse(body);
+  const input=z.object({user:z.string().trim().email().max(160),password:z.string().max(256),remember:z.boolean().optional()}).parse(body);
   const d=await db();const key='login:'+input.user.toLowerCase();const window=Math.floor(Date.now()/600000);
   const attempt=await d.collection('login_attempts').findOneAndUpdate({_id:new ObjectId(Buffer.from(require('node:crypto').createHash('sha256').update(key+window).digest().subarray(0,12)))},{$inc:{count:1},$set:{expiresAt:new Date((window+2)*600000)}},{upsert:true,returnDocument:'after'});
   if((attempt?.count||0)>15)return send({error:'Too many attempts; try again later.'},429);
   await d.collection('login_attempts').createIndex({expiresAt:1},{expireAfterSeconds:0});
-  const s=login(input.user,input.password);if(!s)return send({error:'Invalid credentials'},401);
-  const res=send({ok:true});res.cookies.set(cookie,sign(s),{httpOnly:true,sameSite:'strict',secure:process.env.NODE_ENV==='production',path:'/',maxAge:28800});return res;
+  const s=login(input.user,input.password,input.remember);if(!s)return send({error:'Invalid credentials'},401);
+  const res=send({ok:true});res.cookies.set(cookie,sign(s),{httpOnly:true,sameSite:'strict',secure:process.env.NODE_ENV==='production',path:'/',...(input.remember?{maxAge:604800}:{})});return res;
  }
  if(action==='logout'){const r=send({ok:true});r.cookies.delete(cookie);return r}
  const s=session(req);if(!s)return send({error:'Sign in required'},401);const d=await db();
@@ -46,7 +46,7 @@ export async function POST(req:NextRequest){
  if(action==='createRoute'){
   if(s.role!=='admin')return send({error:'Forbidden'},403);
   const v=z.object({name:str,staff:str,date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),stops:z.array(id).min(1).max(200)}).parse(body);
-  if(v.staff==='admin'||!Object.hasOwn(accounts(),v.staff))return send({error:'Unknown staff account'},400);
+  if(v.staff===adminEmail()||!Object.hasOwn(accounts(),v.staff))return send({error:'Unknown staff account'},400);
   const stops=[...new Set(v.stops)];if(await d.collection('locations').countDocuments({_id:{$in:stops.map(x=>new ObjectId(x))}})!==stops.length)return send({error:'Unknown location'},400);
   await d.collection('routes').insertOne({...v,stops,createdAt:new Date()});return send({ok:true},201);
  }
