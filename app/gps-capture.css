@@ -1,0 +1,25 @@
+.gps-precision{min-width:0;display:grid;gap:9px}
+.gps-precision .gps-heading{display:flex;align-items:center;gap:8px;color:var(--wine);flex-wrap:wrap}
+.gps-precision .gps-heading h3{margin:0;flex:1}
+.gps-precision .gps-lock{font-size:11px;font-weight:600;color:#167344}
+.gps-precision .gps-feedback p,.gps-precision .gps-readout p{margin:0;font-size:13px;line-height:1.45}
+.gps-precision .gps-readout{display:grid;gap:8px;min-width:0}
+.gps-precision .gps-live{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--wine)}
+.gps-precision .gps-live strong{font-size:19px;font-variant-numeric:tabular-nums}
+.gps-precision .gps-live span{text-transform:capitalize}
+.gps-precision .gps-quality-excellent,.gps-precision .gps-quality-good,.gps-precision .gps-success{color:#167344}
+.gps-precision .gps-quality-low{color:#965c0a}
+.gps-precision .gps-quality-poor,.gps-precision .gps-failure{color:#a42222}
+.gps-precision dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+.gps-precision dl>div{border:1px solid var(--line);border-radius:8px;padding:7px;min-width:0;background:#fff}
+.gps-precision dt{font-size:12px;color:var(--muted)}
+.gps-precision dd{margin:2px 0 0;font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.gps-precision .gps-links,.gps-precision .gps-actions{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.gps-precision .gps-links>*{flex:1 1 110px;min-width:0;white-space:normal;text-align:center;font-size:12px}
+.gps-precision .gps-actions>button{flex:1 1 120px;min-width:0}
+.gps-precision .gps-actions>button,.gps-precision .gps-links>*{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.gps-precision .gps-preview-wrap{min-width:0;display:grid;gap:5px}
+.gps-precision .gps-preview-map{height:190px;width:100%;border:1px solid var(--line);border-radius:8px;z-index:0;background:#eae5df}
+.gps-precision .gps-spinner{width:17px;height:17px;flex:0 0 17px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gps-precision-spin .8s linear infinite}
+@keyframes gps-precision-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.gps-precision .gps-spinner{animation:none}}

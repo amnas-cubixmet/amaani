@@ -4,6 +4,7 @@ import {z} from 'zod';
 import {MongoServerError} from 'mongodb';
 import {db} from '../../../lib/db';
 import {businessSchema} from '../../../lib/business';
+import {GPS_LIMITS,validCoordinates} from '../../../lib/gps-capture.mjs';
 export const runtime='nodejs';
 const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const schema=businessSchema.extend({salesStatus:businessSchema.shape.salesStatus.default('new'),consent:z.literal(true),clientSubmissionId:z.string().uuid().optional(),submissionVersion:z.number().int().min(1).max(1000000).default(1),consentedAt:z.string().datetime().optional()}).refine(v=>!v.clientSubmissionId||!!v.consentedAt,{message:'Consent timestamp required'});
@@ -28,6 +29,10 @@ export async function POST(req:NextRequest){
    return existing.submissionVersion===submissionVersion&&existing.submissionDigest===digest?receipt():reply({error:'Submission version conflict; existing record was not changed.'},409);
   };
   const previous=await checkExisting();if(previous)return previous;
+  if(!validCoordinates(point.lat,point.lng))return reply({error:'Invalid GPS coordinates'},400);
+  // Legacy queued requests have no metadata; retain compatibility and surface review flags.
+  const hasMetadata=point.gpsAccuracy!==undefined||point.gpsCapturedAt!==undefined||point.gpsMethod!==undefined;
+  if(hasMetadata&&(point.gpsMethod!=='stable-watch-v1'||point.gpsAccuracy===undefined||point.gpsAccuracy>GPS_LIMITS.good||!point.gpsCapturedAt))return reply({error:'A stable GPS capture within the accuracy threshold is required'},400);
   const rates=d.collection<{_id:string;count:number;expiresAt:Date}>('public_submission_limits');
   await rates.createIndex({expiresAt:1},{expireAfterSeconds:0});
   const window=Math.floor(Date.now()/600000);

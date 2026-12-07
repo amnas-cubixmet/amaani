@@ -3,6 +3,7 @@ import {ObjectId,MongoServerError} from 'mongodb';
 import {z} from 'zod';
 import {db} from '../../../lib/db';
 import {verify,accounts,adminEmail} from '../../../lib/auth';
+import {gpsReview} from '../../../lib/gps-capture.mjs';
 import {locator,validatePartition,coverageState} from '../../../lib/territory-geo.mjs';
 import type {Dataset,Zone} from '../../../lib/territory-geo.mjs';
 import raw from '../../../data/malappuram.json';
@@ -22,7 +23,7 @@ export async function GET(req:NextRequest){
   const d=await db(),config=await d.collection<Config>('territory_config').findOne({_id:'malappuram'});
   const zones=config?.zones||defaults;
   if(!validatePartition(zones,ids))return send({error:'Invalid stored territory partition; contact administrator'},409);
-  const rows=await d.collection('locations').find({},{projection:{name:1,category:1,address:1,lat:1,lng:1,status:1,phone:1,owner:1,'form1.phone':1,'form1.owner':1,monthlyOilRequirement:1,monthlyOilUnit:1,currentOilBrand:1,salesStatus:1,updatedAt:1,createdAt:1,coverageVerifiedAt:1,coverageVerifiedBy:1,collectedBy:1,clientSubmissionId:1},readConcern:{level:'majority'}}).limit(20001).toArray();
+  const rows=await d.collection('locations').find({},{projection:{name:1,category:1,address:1,lat:1,lng:1,geo:1,gps:1,gpsAccuracy:1,gpsCapturedAt:1,gpsMethod:1,status:1,phone:1,owner:1,'form1.phone':1,'form1.owner':1,monthlyOilRequirement:1,monthlyOilUnit:1,currentOilBrand:1,salesStatus:1,updatedAt:1,createdAt:1,coverageVerifiedAt:1,coverageVerifiedBy:1,collectedBy:1,clientSubmissionId:1},readConcern:{level:'majority'}}).limit(20001).toArray();
   if(rows.length>20000)return send({error:'Coverage dataset exceeds 20,000 records. Server pagination is required before reporting complete analytics.'},503);
   const zoneFor=new Map(zones.flatMap(z=>z.members.map(id=>[id,z.id] as const)));
   const stats=new Map(zones.map(z=>[z.id,{...z,count:0,collected:0,verified:0,litres:0,tins:0,unknownOil:0}]));
@@ -35,7 +36,7 @@ export async function GET(req:NextRequest){
    if(a){a.count++;if(r.status==='collected'){a.collected++;if(verified)a.verified++;if(typeof r.monthlyOilRequirement==='number'&&Number.isFinite(r.monthlyOilRequirement)&&r.monthlyOilRequirement>=0&&r.monthlyOilUnit==='litres')a.litres+=r.monthlyOilRequirement;else if(typeof r.monthlyOilRequirement==='number'&&Number.isFinite(r.monthlyOilRequirement)&&r.monthlyOilRequirement>=0&&r.monthlyOilUnit==='tins')a.tins+=r.monthlyOilRequirement;else a.unknownOil++;}}
    if(r.status==='collected'){const name=typeof r.collectedBy==='string'?r.collectedBy:'Unattributed public / legacy';const v=staff[name]||(staff[name]={collected:0,verified:0});v.collected++;if(verified)v.verified++}
    if(r.clientSubmissionId&&r.createdAt instanceof Date){const iso=r.createdAt.toISOString();if(!lastSync||iso>lastSync)lastSync=iso}
-   return {...r,_id:r._id.toString(),membership:m.kind,bodyId:m.bodyId,zoneId,verified};
+   return {...r,_id:r._id.toString(),membership:m.kind,bodyId:m.bodyId,zoneId,verified,gpsReview:gpsReview({lat:r.lat,lng:r.lng,geo:r.geo,gps:r.gps,gpsAccuracy:r.gpsAccuracy,gpsCapturedAt:r.gpsCapturedAt,gpsMethod:r.gpsMethod})};
   });
   return send({version:config?.version||0,zones:[...stats.values()].map(z=>({...z,state:coverageState(z.target,z.verified)})),points,staff:staffList(),staffStats:Object.entries(staff).map(([name,v])=>({name,...v})),lastSync,asOf:new Date().toISOString()});
  }catch(e){console.error('Territory read failed',e instanceof Error?e.name:'Error');return send({error:'Coverage data unavailable'},503)}

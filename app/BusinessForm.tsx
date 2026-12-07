@@ -1,38 +1,55 @@
 'use client';
-import {useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import type {FormEvent} from 'react';
 import {businessSchema,categories,units,purchaseMethods,frequencies,salesStatuses} from '../lib/business';
 import type {Business} from '../lib/business';
 import type {Point} from '../lib/types';
-type Props={initial?:Point;publicForm?:boolean;onSave:(data:Business,consentedAt?:string)=>Promise<boolean>;busy?:boolean;serverError?:string};
+import {startCapture,accuracyLevel,GPS_LIMITS,validCoordinates} from '../lib/gps-capture.mjs';
+import type {GPSSample} from '../lib/gps-capture.mjs';
+import dynamic from 'next/dynamic';
+import './gps-capture.css';
+const GPSMap=dynamic(()=>import('./GPSPreview'),{ssr:false,loading:()=> <p className="muted">Loading optional map…</p>});
+type LocationValue=Pick<Business,'lat'|'lng'|'gpsAccuracy'|'gpsCapturedAt'|'gpsMethod'>;
+type Props={initial?:Point;publicForm?:boolean;onSave:(data:Business,consentedAt?:string,gpsRecaptured?:boolean)=>Promise<boolean>;busy?:boolean;serverError?:string};
 export default function BusinessForm({initial,publicForm=false,onSave,busy=false,serverError=''}:Props){
- const [gps,G]=useState<{lat:number;lng:number}|null>(initial?{lat:initial.lat,lng:initial.lng}:null);
+ const [gps,G]=useState<LocationValue|null>(()=>initial&&validCoordinates(initial.lat,initial.lng)?{lat:initial.lat,lng:initial.lng,gpsAccuracy:initial.gpsAccuracy,gpsCapturedAt:initial.gpsCapturedAt,gpsMethod:initial.gpsMethod}:null);
+ const [sample,setSample]=useState<GPSSample|null>(null),[notice,setNotice]=useState(''),[showMap,setShowMap]=useState(false),[mapNotice,setMapNotice]=useState(''),[recaptured,setRecaptured]=useState(false);
+ const cancelRef=useRef<(()=>void)|null>(null);
+ useEffect(()=>()=>{cancelRef.current?.();cancelRef.current=null},[]);
  const submitting=useRef(false);
  const [consentEnabled,setConsentEnabled]=useState(true);
  const [locating,L]=useState(false),[error,E]=useState('');
  const [gpsError,setGpsError]=useState('');
  function locate(){
-  if(busy||locating)return;
-  E('');setGpsError('');
-  const fail=(message:string)=>{L(false);if(publicForm)setGpsError(message);else E(message)};
-  if(publicForm)G(null);
-  if(!window.isSecureContext){fail('Location requires a secure connection (HTTPS or localhost).');return}
-  if(!navigator.geolocation){fail('GPS is unavailable on this browser. Try a supported device.');return}
+  if(busy||locating||cancelRef.current)return;
+  E('');setGpsError('');setSample(null);setNotice('');setShowMap(false);setMapNotice('');
+  const fail=(message:string)=>{cancelRef.current=null;L(false);setGpsError(message)};
+  if(!window.isSecureContext){fail('Location requires HTTPS or localhost. Use HTTPS on mobile devices.');return}
+  if(!navigator.geolocation){fail('Device location is unavailable in this browser.');return}
+  // Do not overwrite an existing locked location unless an explicit recapture succeeds.
   L(true);
-  navigator.geolocation.getCurrentPosition(p=>{
-   G({lat:p.coords.latitude,lng:p.coords.longitude});L(false);
-  },e=>{
-   fail(e.code===1?'Location permission denied. Allow location access in your browser settings, then retry.':e.code===2?'Location unavailable. Turn on device location and retry.':e.code===3?'Location request timed out. Move to an open area and retry.':'Unable to capture location. Please retry.');
-  },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  let ended=false;
+  const stop=startCapture(navigator.geolocation,{
+   sample:s=>{setSample(s);setNotice('')},
+   notice:setNotice,
+   success:fix=>{ended=true;cancelRef.current=null;G(fix);setRecaptured(true);L(false);setGpsError('');setSample(null)},
+   error:message=>{ended=true;fail(message)}
+  });
+  if(!ended)cancelRef.current=stop;
  }
+ function cancelCapture(){
+  cancelRef.current?.();cancelRef.current=null;L(false);setSample(null);setNotice('');setGpsError('Capture cancelled. '+(gps?'Previous locked location retained.':'Capture a new location to continue.'));
+ }
+ const goodCapture=gps?.gpsMethod==='stable-watch-v1'&&typeof gps.gpsAccuracy==='number'&&gps.gpsAccuracy>=0&&gps.gpsAccuracy<=GPS_LIMITS.good&&!!gps.gpsCapturedAt;
+ const canSave=!!gps&&(publicForm?(!!initial||goodCapture):(initial?.status!=='pending'||goodCapture));
  async function submit(e:FormEvent<HTMLFormElement>){
-  e.preventDefault();E('');if(busy||submitting.current||locating)return;if(!gps){E('Capture the business location first.');return}
+  e.preventDefault();E('');if(busy||submitting.current||locating)return;if(!gps||!canSave){E('Capture a stable business location first.');return}
   const d=Object.fromEntries(new FormData(e.currentTarget));
   if(publicForm&&(!consentEnabled||d.consent!=='on')){E('Permission is required.');return}
   const parsed=businessSchema.safeParse({...d,...gps,...(publicForm?{salesStatus:initial?.salesStatus||'new'}:{}),monthlyOilRequirement:d.monthlyOilRequirement===''?null:Number(d.monthlyOilRequirement),salesPotential:d.salesPotential===''?null:Number(d.salesPotential)});
   if(!parsed.success){E(parsed.error.issues.map(i=>i.path.join(' ')+': '+i.message).join('; '));return}
   submitting.current=true;
-  try{await onSave(parsed.data,publicForm?new Date().toISOString():undefined)}finally{submitting.current=false}
+  try{await onSave(parsed.data,publicForm?new Date().toISOString():undefined,recaptured)}finally{submitting.current=false}
  }
  const option=(x:string)=><option key={x} value={x}>{x.charAt(0).toUpperCase()+x.slice(1)}</option>;
  return <form className={publicForm?'public-business-form':undefined} onSubmit={submit} aria-busy={busy}>
@@ -42,13 +59,23 @@ export default function BusinessForm({initial,publicForm=false,onSave,busy=false
   <label>Mobile / WhatsApp<input name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={25} defaultValue={initial?.phone||initial?.form1?.phone} placeholder="Confirmed contact number"/></label>
   <label>Category<select name="category" required defaultValue={initial&&categories.includes(initial.category as typeof categories[number])?initial.category:''}><option value="" disabled>Select business category</option>{categories.map(option)}</select></label>
   <label>Full address — Malappuram<textarea name="address" required maxLength={500} defaultValue={initial?.address} placeholder="Building, street, locality"/></label>
-  {publicForm?<section className="gps-box collection-gps" aria-labelledby="collection-gps-heading">
-   <div className="gps-heading"><svg className="gps-pin" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><h3 id="collection-gps-heading">GPS location</h3></div>
+  <section className="gps-box collection-gps gps-precision" aria-labelledby="collection-gps-heading">
+   <div className="gps-heading"><svg className="gps-pin" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><h3 id="collection-gps-heading">GPS location</h3>{gps&&!locating&&<span className="gps-lock">Locked</span>}</div>
    <div className="gps-feedback" aria-live="polite" aria-atomic="true">
-    {gpsError?<p className="gps-failure" role="alert">{gpsError}</p>:locating?<p className="muted">Finding your current location…</p>:gps?<div className="gps-captured"><span className="gps-success"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Location captured</span><p className="gps-coordinates">{gps.lat.toFixed(6)}, {gps.lng.toFixed(6)}</p></div>:<p className="muted">Capture your location at the business premises.</p>}
+    {locating?<><p className="muted">{sample?'Improving GPS accuracy…':'Acquiring your current location…'}</p>{sample&&<div className={'gps-live gps-quality-'+accuracyLevel(sample.gpsAccuracy)}><strong>± {sample.gpsAccuracy.toFixed(1)} m</strong><span>{accuracyLevel(sample.gpsAccuracy)} accuracy</span></div>}{notice&&<p className="muted">{notice}</p>}<p className="muted">Stay still at the business premises. Waiting for stable readings (up to 60 seconds).</p></>:!gps?<p className="muted">Capture your location at the business premises. Enable precise location in device settings.</p>:<p className={goodCapture?'gps-success':'gps-failure'}>{goodCapture?(recaptured?'Location captured successfully.':'Saved location retained.'):'Existing location has unverified accuracy. Recapture at the premises to improve it.'}</p>}
+    {gpsError&&<p className="gps-failure" role="alert">{gpsError}{gps&&!locating?' The previous locked location has not changed.':''}</p>}
    </div>
-   <button type="button" className={gps?'secondary gps-action':'gps-action'} disabled={busy||locating} onClick={locate}>{locating?<span className="gps-spinner" aria-hidden="true"/>:null}{locating?'Capturing location…':gpsError?'Retry GPS capture':gps?'Refresh location':'Capture current GPS'}</button>
-  </section>:<section className="gps-box"><h3>GPS location</h3><p className="muted">Capture at the business premises. Location permission is required.</p><button type="button" className="secondary" disabled={busy||locating} onClick={locate}>{locating?'Finding location…':gps?'Refresh GPS location':'Capture current GPS'}</button>{gps&&<p className="muted" role="status">{gps.lat.toFixed(6)}, {gps.lng.toFixed(6)} · Location set</p>}</section>}
+   {gps&&!locating&&<div className="gps-readout">
+    <div className="gps-live"><strong>{gps.gpsAccuracy!=null?'± '+gps.gpsAccuracy.toFixed(1)+' m':'Unknown accuracy'}</strong>{gps.gpsAccuracy!=null&&<span>{accuracyLevel(gps.gpsAccuracy)} accuracy</span>}</div>
+    <dl><div><dt>Latitude</dt><dd>{gps.lat.toFixed(8)}</dd></div><div><dt>Longitude</dt><dd>{gps.lng.toFixed(8)}</dd></div></dl>
+    {gps.gpsCapturedAt&&<p className="muted">Captured: {gps.gpsCapturedAt.replace('T',' ').replace('Z',' UTC')}</p>}
+    <p className="muted">Reported accuracy is an estimate, not proof of the exact premises.</p>
+    <div className="gps-links"><button type="button" className="secondary" onClick={()=>{if(showMap){setShowMap(false);return}if(!navigator.onLine){setMapNotice('Map tiles are unavailable offline. Your locked coordinates are safe.');return}setMapNotice('');setShowMap(true)}}>{showMap?'Hide map':'Preview map'}</button><a className="secondary" target="_blank" rel="noopener noreferrer" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(gps.lat+','+gps.lng)}>Open in Google Maps</a></div>
+    {mapNotice&&<p className="muted" role="status">{mapNotice}</p>}
+    {showMap&&<GPSMap key={gps.lat+':'+gps.lng+':'+gps.gpsCapturedAt} lat={gps.lat} lng={gps.lng} accuracy={gps.gpsAccuracy}/>}
+   </div>}
+   <div className="gps-actions"><button type="button" className={gps?'secondary gps-action':'gps-action'} disabled={busy||locating} onClick={locate}>{locating?<><span className="gps-spinner" aria-hidden="true"/>Capturing location…</>:gpsError?'Retry GPS capture':gps?'Recapture location':'Capture current GPS'}</button>{locating&&<button type="button" className="secondary" onClick={cancelCapture}>Cancel</button>}</div>
+  </section>
   <h3>Edible oil requirements</h3>
   <div className="fields quantity-fields"><label>Monthly oil requirement<input name="monthlyOilRequirement" type="number" inputMode="decimal" min="0" max="100000000" step="any" defaultValue={initial?.monthlyOilRequirement??''} placeholder="Quantity (if known)"/></label><label>Unit<select name="monthlyOilUnit" defaultValue={initial?.monthlyOilUnit||'litres'}>{units.map(option)}</select></label></div>
   <label>Current oil brand<input name="currentOilBrand" maxLength={160} defaultValue={initial?.currentOilBrand} placeholder="Competitor brand, if known"/></label>
@@ -58,6 +85,6 @@ export default function BusinessForm({initial,publicForm=false,onSave,busy=false
   {!publicForm&&<label>Status<select name="salesStatus" defaultValue={initial?.salesStatus||'new'}>{salesStatuses.map(option)}</select></label>}
   {publicForm&&<label className="collection-consent"><span>I confirm permission to share these business details and location with AMAANI.</span><span className="consent-control"><input type="checkbox" name="consent" role="switch" required checked={consentEnabled} disabled={busy} onChange={e=>setConsentEnabled(e.target.checked)}/><span className="consent-state-label" aria-hidden="true"><span className="consent-on">ON</span><span className="consent-off">OFF</span></span></span></label>}
   {(error||serverError)&&<p role="alert" className="error">{error||serverError}</p>}
-  <button type="submit" disabled={busy||locating||!gps||(publicForm&&!consentEnabled)}>{busy?'Saving…':publicForm?(initial?'Confirm consent & save':'Confirm consent & submit'):initial?'Save business details':'Submit business details'}</button>
+  <button type="submit" disabled={busy||locating||!canSave||(publicForm&&!consentEnabled)}>{busy?'Saving…':publicForm?(initial?'Confirm consent & save':'Confirm consent & submit'):initial?'Save business details':'Submit business details'}</button>
  </form>
 }

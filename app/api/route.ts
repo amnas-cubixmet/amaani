@@ -3,6 +3,7 @@ import {ObjectId} from 'mongodb';
 import {z} from 'zod';
 import {db} from '../../lib/db';
 import {businessSchema,categories} from '../../lib/business';
+import {GPS_LIMITS,validCoordinates} from '../../lib/gps-capture.mjs';
 import {accounts,adminEmail,login,sign,verify} from '../../lib/auth';
 export const runtime='nodejs';
 const send=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}});
@@ -55,8 +56,19 @@ export async function POST(req:NextRequest){
   const _id=new ObjectId(locationId);const c=d.collection('locations');
   if(action==='revisit'){const r=await c.updateOne({_id},{$set:{status:'revisit',updatedAt:new Date()}});return send({ok:!!r.matchedCount},r.matchedCount?200:404)}
   const values=businessSchema.parse(body.values);
-  const r=await c.updateOne({_id},{$set:{...values,geo:{type:'Point',coordinates:[values.lng,values.lat]},gps:{lat:values.lat,lng:values.lng},district:'Malappuram',schemaVersion:2,status:'collected',updatedAt:new Date(),collectedBy:s.user}});
-  return send({ok:!!r.matchedCount},r.matchedCount?200:404);
+  const current=await c.findOne({_id});if(!current)return send({error:'Location not found'},404);
+  const expected=z.string().datetime().optional().parse(body.expectedUpdatedAt);
+  const recaptured=z.boolean().optional().parse(body.gpsRecaptured)===true;
+  if(expected&&(!(current.updatedAt instanceof Date)||current.updatedAt.toISOString()!==expected))return send({error:'Record changed. Reopen the editor before saving.'},409);
+  const {lat,lng,gpsAccuracy,gpsCapturedAt,gpsMethod,...details}=values;
+  if(!recaptured&&(lat!==current.lat||lng!==current.lng))return send({error:'Location changed without explicit GPS recapture. Reopen the editor.'},409);
+  if(recaptured&&(!expected||!validCoordinates(lat,lng)||gpsMethod!=='stable-watch-v1'||gpsAccuracy===undefined||gpsAccuracy>GPS_LIMITS.good||!gpsCapturedAt))return send({error:'Capture a stable location before correcting the record.'},400);
+  if(!recaptured&&current.status==='pending'&&(current.gpsMethod!=='stable-watch-v1'||typeof current.gpsAccuracy!=='number'||current.gpsAccuracy<0||current.gpsAccuracy>GPS_LIMITS.good||!current.gpsCapturedAt))return send({error:'Capture the actual premises before completing a planned location.'},400);
+  // Ordinary edits leave all existing coordinate representations and GPS metadata untouched.
+  const location=recaptured?{lat,lng,gpsAccuracy,gpsCapturedAt,gpsMethod,geo:{type:'Point',coordinates:[lng,lat]},gps:{lat,lng}}:{};
+  const filter={_id,updatedAt:current.updatedAt===undefined?{$exists:false}:current.updatedAt};
+  const r=await c.updateOne(filter,{$set:{...details,...location,district:'Malappuram',schemaVersion:2,status:'collected',updatedAt:new Date(),collectedBy:s.user}});
+  return r.matchedCount?send({ok:true}):send({error:'Record changed before saving. Reopen the editor.'},409);
  }
  return send({error:'Unknown action'},400);
  }catch(e){if(e instanceof z.ZodError)return send({error:e.issues.map(i=>i.path.join('.')+': '+i.message).join('; ')},400);console.error('Request failed',e instanceof Error?e.name:'Error');return send({error:'Request failed. Check configuration.'},503)}
