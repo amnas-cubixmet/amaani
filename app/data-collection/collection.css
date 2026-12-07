@@ -101,3 +101,28 @@
   .collection-page .public-business-form { gap: 16px; }
   .collection-page .quantity-fields { gap: 12px; }
 }
+
+/* Compact field GPS controls, scoped to the public collection form. */
+.collection-page .collection-gps {
+  gap: 8px;
+  padding: 12px;
+  background: #fbf8fa;
+}
+.collection-page .gps-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--wine);
+}
+.collection-page .gps-pin { flex: 0 0 22px; }
+.collection-page .gps-feedback { min-width: 0; overflow-wrap: anywhere; }
+.collection-page .gps-feedback p { margin: 0; font-size: 13px; line-height: 1.45; }
+.collection-page .gps-success { display: flex; align-items: center; gap: 6px; color: #167344; font-size: 14px; font-weight: 600; }
+.collection-page .gps-success svg { flex-shrink: 0; }
+.collection-page .gps-coordinates { color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 3px; }
+.collection-page .gps-failure { color: #a42222; }
+.collection-page .gps-action { min-height: 48px; padding: 10px 12px; line-height: 1.4; }
+.collection-page .gps-spinner { width: 17px; height: 17px; flex: 0 0 17px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: collection-gps-spin .8s linear infinite; }
+@keyframes collection-gps-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .collection-page .gps-spinner { animation: none; } }
+@media (max-width: 360px) { .collection-page .collection-gps { padding: 10px; } }

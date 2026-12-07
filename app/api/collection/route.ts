@@ -5,7 +5,7 @@ import {db} from '../../../lib/db';
 import {businessSchema} from '../../../lib/business';
 export const runtime='nodejs';
 const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}});
-const schema=businessSchema.extend({consent:z.literal(true)});
+const schema=businessSchema.extend({salesStatus:businessSchema.shape.salesStatus.default('new'),consent:z.literal(true)});
 export async function POST(req:NextRequest){
  try{
   const origin=req.headers.get('origin');
