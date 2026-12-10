@@ -51,7 +51,7 @@
  .th-home .th-menu{display:grid;place-items:center;width:44px;min-width:44px;height:44px;padding:0;border-radius:10px;background:#fff;border:1px solid #590b3222;color:var(--th-wine)}
  .th-menu svg{display:block}.th-nav{grid-column:1/-1;width:100%;padding:0}
  .th-nav.open{display:grid;grid-template-columns:1fr;gap:0;margin-top:9px;padding:5px 0;background:#fffcf7;border:1px solid #590b321a;border-radius:10px;box-shadow:0 8px 18px #590b320b}
- .th-nav a{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;min-height:48px}.th-nav a:not(:last-child){border-bottom:1px solid #590b3210}.th-nav a:after{content:'›';font-size:20px;color:#9a6476}
+ .th-nav a{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;min-height:48px}.th-nav a:not(:last-child){border-bottom:1px solid #590b3210}
  .th-trailer-panel{grid-template-columns:1fr;gap:16px;border-radius:14px}.th-trailer-preview-label{bottom:10px;left:10px}.th-trailer-preview-label svg{width:28px;height:28px}
 }
 @media(max-width:350px){.th-nav-inner{column-gap:6px}.th-nav-inner>.th-brand>span{font-size:16px}.th-trailer-link{padding:3px 4px;font-size:10px}.th-trailer-link svg{width:15px;height:15px}}
@@ -73,10 +73,14 @@
  .th-nav-inner>.th-nav.open{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:8px;max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow:auto;background:#fffdf9;border:1px solid #590b3222;border-radius:14px;box-shadow:0 14px 36px #3d082326;animation:th-menu-enter .18s ease-out both}
  .th-nav-inner>.th-nav a{min-height:48px;border:0!important;border-radius:8px;padding:10px 13px;font-size:14px}
  .th-nav-inner>.th-nav a[aria-current="location"]{background:#f2e6eb;color:var(--th-wine);box-shadow:inset 3px 0 var(--th-wine)}
- .th-nav-inner>.th-nav a[aria-current="location"]:after{content:'✓';font-size:15px;color:var(--th-wine)}
+ 
  .th-home .th-menu[aria-expanded="true"]{background:var(--th-wine);color:#fff;border-color:var(--th-wine)}
  .th-menu-shade{display:block;position:fixed;inset:65px 0 0;z-index:49;background:#3d082333;touch-action:none}
 }
 @keyframes th-menu-enter{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:no-preference){html:has(.th-home){scroll-behavior:smooth}}
 @media(prefers-reduced-motion:reduce){.th-home .th-nav.open{animation:none}}
+
+/* Standard text-first navigation; retain functional menu and contact controls. */
+@media(max-width:680px){.th-nav-inner>.th-nav a{justify-content:flex-start;font-weight:550}.th-nav-inner>.th-nav a:after{content:none}.th-nav-inner>.th-nav a[aria-current="location"]{font-weight:700;background:#f2e6eb;box-shadow:none}}
+.th-card-copy a{justify-content:flex-start}.th-hero-actions a,.th-actions a{gap:8px}
