@@ -55,3 +55,6 @@
  .th-trailer-panel{grid-template-columns:1fr;gap:16px;border-radius:14px}.th-trailer-preview-label{bottom:10px;left:10px}.th-trailer-preview-label svg{width:28px;height:28px}
 }
 @media(max-width:350px){.th-nav-inner{column-gap:6px}.th-nav-inner>.th-brand>span{font-size:16px}.th-trailer-link{padding:3px 4px;font-size:10px}.th-trailer-link svg{width:15px;height:15px}}
+
+/* Header contains only brand and menu on mobile. */
+@media(max-width:680px){.th-nav-inner{grid-template-columns:minmax(0,1fr) 44px;column-gap:10px}.th-nav-inner>.th-menu{grid-column:2;grid-row:1;justify-self:end}.th-nav-inner>.th-brand{grid-column:1;grid-row:1}.th-nav{grid-column:1/-1}}
