@@ -104,3 +104,11 @@
 }
 @keyframes th-shade-in{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.th-home .th-menu-line,.th-home .th-nav a:after,.th-home .th-nav-inner>.th-nav{transition:none!important;animation:none!important}}
+
+/* Non-blocking brand entrance, once per homepage load. */
+@media(prefers-reduced-motion:no-preference){
+ .th-header .th-brand>svg{animation:th-brand-mark-in .65s cubic-bezier(.2,.75,.25,1) both;transform-origin:center;transform-box:fill-box}
+ .th-header .th-brand>span{animation:th-brand-word-in .55s cubic-bezier(.2,.75,.25,1) both;animation-delay:.07s}
+}
+@keyframes th-brand-mark-in{from{opacity:.35;transform:scale(.8) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes th-brand-word-in{from{opacity:.4;transform:translateX(-5px)}to{opacity:1;transform:translateX(0)}}
