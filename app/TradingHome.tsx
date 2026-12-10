@@ -32,14 +32,41 @@ function Photo({kind,hero=false,decorative=false}:{kind:PhotoKey;hero?:boolean;d
 function Credits(){return <details className="th-photo-credits"><summary>Photography credits</summary><p>Representative photographs from Wikimedia Commons, not AMAANI-owned facilities, inventory or shipments. Images may be resized, compressed and displayed with responsive cropping; original licenses remain applicable.</p><ul>{Object.entries(photos).map(([key,photo])=><li key={key}><a href={photo.source} target="_blank" rel="noopener noreferrer">{photo.alt}</a> — {photo.author}, <a href={photo.license} target="_blank" rel="noopener noreferrer">{photo.licenseLabel}</a></li>)}</ul></details>}
 function MenuIcon({open}:{open:boolean}){return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">{open?<path d="M6 6l12 12M18 6 6 18"/>:<><path d="M4 8h16M9 16h11"/></>}</svg>}
 function PlayIcon(){return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true"><path d="M9 5.5 19 12 9 18.5Z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="10"/></svg>}
+const navItems=[{id:'home',label:'Home'},{id:'products',label:'Products'},{id:'process',label:'How it works'},{id:'contact',label:'Contact'}] as const;
+type NavId=typeof navItems[number]['id'];
 function Brand(){return <a href="#home" className="th-brand" aria-label="AMAANI home"><Mark/><span>AMAANI</span></a>}
 export default function TradingHome(){
  const [filter,F]=useState<typeof groups[number]>('All'),[menu,M]=useState(false);
+ const [active,setActive]=useState<NavId>('home');
  const root=useRef<HTMLDivElement>(null);
+ const header=useRef<HTMLElement>(null);
  const menuButton=useRef<HTMLButtonElement>(null);
- useEffect(()=>{if(!menu)return;const close=(event:KeyboardEvent)=>{if(event.key==='Escape'){M(false);menuButton.current?.focus()}};const resize=()=>{if(window.matchMedia('(min-width: 681px)').matches)M(false)};window.addEventListener('keydown',close);window.addEventListener('resize',resize);return()=>{window.removeEventListener('keydown',close);window.removeEventListener('resize',resize)}},[menu]);
+ useEffect(()=>{
+  if(!menu)return;
+  const close=(event:KeyboardEvent)=>{if(event.key==='Escape'){M(false);menuButton.current?.focus()}};
+  const outside=(event:PointerEvent)=>{if(event.target instanceof Node&&!header.current?.contains(event.target))M(false)};
+  const resize=()=>{if(window.matchMedia('(min-width: 681px)').matches)M(false)};
+  window.addEventListener('keydown',close);document.addEventListener('pointerdown',outside);window.addEventListener('resize',resize);
+  return()=>{window.removeEventListener('keydown',close);document.removeEventListener('pointerdown',outside);window.removeEventListener('resize',resize)};
+ },[menu]);
+ useEffect(()=>{
+  let frame=0;
+  const update=()=>{
+   frame=0;
+   const threshold=(header.current?.getBoundingClientRect().height||65)+Math.min(120,window.innerHeight*.15);
+   let current:NavId='home';
+   for(const item of navItems){const section=document.getElementById(item.id);if(section&&section.getBoundingClientRect().top<=threshold)current=item.id}
+   const doc=document.documentElement;
+   if(doc.scrollHeight>window.innerHeight+2&&window.scrollY+window.innerHeight>=doc.scrollHeight-4)current='contact';
+   setActive(current);
+  };
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
+  update();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);window.addEventListener('hashchange',schedule);
+  return()=>{if(frame)cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);window.removeEventListener('hashchange',schedule)};
+ },[]);
  useEffect(()=>{if(!root.current||!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const o=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){e.target.classList.add('th-revealed');o.unobserve(e.target)}},{threshold:.12});root.current.querySelectorAll('[data-reveal]').forEach(el=>o.observe(el));return()=>o.disconnect()},[]);
- return <div ref={root} className="th-home"><header className="th-header"><div className="th-wrap th-nav-inner"><Brand/><button ref={menuButton} type="button" className="th-menu" aria-expanded={menu} aria-controls="th-nav" aria-label={menu?'Close menu':'Open menu'} onClick={()=>M(v=>!v)}><MenuIcon open={menu}/></button><nav id="th-nav" className={'th-nav'+(menu?' open':'')} aria-label="Main navigation">{[['#home','Home'],['#products','Products'],['#process','How it works'],['#contact','Contact']].map(([href,label])=><a key={href} href={href} onClick={()=>M(false)}>{label}</a>)}</nav><a className="th-btn th-primary th-header-cta" href={wa('Hello AMAANI, I have a business enquiry.')} target="_blank" rel="noopener noreferrer">Get in touch <Arrow/></a></div></header>
+ return <div ref={root} className="th-home"><header ref={header} className="th-header"><div className="th-wrap th-nav-inner"><Brand/><button ref={menuButton} type="button" className="th-menu" aria-expanded={menu} aria-controls="th-nav" aria-label={menu?'Close menu':'Open menu'} onClick={()=>M(v=>!v)}><MenuIcon open={menu}/></button><nav id="th-nav" className={'th-nav'+(menu?' open':'')} aria-label="Main navigation">{navItems.map(item=><a key={item.id} href={'#'+item.id} aria-current={active===item.id?'location':undefined} onClick={()=>{setActive(item.id);M(false)}}><span>{item.label}</span></a>)}</nav><a className="th-btn th-primary th-header-cta" href={wa('Hello AMAANI, I have a business enquiry.')} target="_blank" rel="noopener noreferrer">Get in touch <Arrow/></a></div></header>
+ {menu&&<div className="th-menu-shade" aria-hidden="true" onClick={()=>M(false)}/>}
  <main id="home" className="th-main">
  <section className="th-wrap th-hero"><div><span className="th-kicker">FOOD & COMMODITY TRADING</span><h1>Good food.<br/>Better <em>connections.</em></h1><p>Food essentials and bulk trade enquiries. Connect with AMAANI to discuss sourcing, supply and your business requirements.</p><div className="th-actions"><a className="th-btn th-primary" href="#products">Explore products <Arrow/></a><a className="th-btn th-outline" href={wa('Hello AMAANI, I would like a quotation.')} target="_blank" rel="noopener noreferrer"><Chat/> Request a quote</a></div><div className="th-note">Food essentials <i/> Bulk enquiries <i/> Trade coordination</div></div><div className="th-hero-art"><Photo kind="hero" hero/><div className="th-art-caption"><span>GLOBAL TRADE · REPRESENTATIVE PHOTO</span><span>From source to destination <Arrow/></span></div></div></section>
  <div className="th-ribbon"><div className="th-wrap"><span>FOOD ESSENTIALS</span><i>✳</i><span>SOURCING ENQUIRIES</span><i>✳</i><span>BUSINESS SUPPLY</span><i>✳</i><span>TRADE CONNECTIONS</span></div></div>
