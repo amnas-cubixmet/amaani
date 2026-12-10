@@ -113,15 +113,12 @@
 @keyframes th-brand-mark-in{from{opacity:.35;transform:scale(.8) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes th-brand-word-in{from{opacity:.4;transform:translateX(-5px)}to{opacity:1;transform:translateX(0)}}
 
-/* Lightweight WhatsApp attention cue; no layout movement or extra assets. */
-.th-home .th-float{isolation:isolate;transition:transform .18s ease,box-shadow .18s ease;-webkit-tap-highlight-color:transparent}
-.th-home .th-float:before{content:'';position:absolute;inset:-2px;border:2px solid var(--th-wine);border-radius:50%;pointer-events:none;opacity:0;z-index:-1}
-@media(prefers-reduced-motion:no-preference){
- .th-home .th-float:before{animation:th-whatsapp-pulse 5s ease-out 1.2s 3}
- .th-home .th-float>svg{animation:th-whatsapp-nudge 5s ease-in-out 1.2s 3;transform-origin:center}
-}
-@keyframes th-whatsapp-pulse{0%{transform:scale(1);opacity:0}4%{opacity:.45}26%,100%{transform:scale(1.48);opacity:0}}
-@keyframes th-whatsapp-nudge{0%,24%,100%{transform:rotate(0)}5%{transform:rotate(-9deg)}10%{transform:rotate(8deg)}15%{transform:rotate(-4deg)}20%{transform:rotate(0)}}
-@media(hover:hover){.th-home .th-float:hover{transform:translateY(-3px);box-shadow:0 8px 24px #590b3250}}
-.th-home .th-float:active{transform:scale(.94)}
-@media(prefers-reduced-motion:reduce){.th-home .th-float,.th-home .th-float:before,.th-home .th-float>svg{animation:none!important;transition:none!important;transform:none!important}}
+/* Standard WhatsApp styling. The same gentle opacity cue works with either
+   motion preference, without shaking, scaling, or moving the button. */
+.th-home .th-float{background:#25d366;color:#fff;width:56px;height:56px;border:2px solid #fff;box-shadow:0 4px 16px #075e5433;isolation:isolate;-webkit-tap-highlight-color:transparent;transition:background-color .18s ease}
+.th-home .th-float>svg{width:30px;height:30px;filter:drop-shadow(0 1px 1px #075e5433)}
+.th-home .th-float:before{content:'';position:absolute;inset:-7px;border:2px solid #25d366;border-radius:50%;pointer-events:none;opacity:0;z-index:-1;animation:th-whatsapp-glow 4s ease-in-out 1s 3}
+@keyframes th-whatsapp-glow{0%,100%{opacity:0}30%,45%{opacity:.62}75%{opacity:.12}}
+@media(hover:hover){.th-home .th-float:hover{background:#1db954}}
+.th-home .th-float:active{background:#168b48}
+@media(prefers-reduced-motion:reduce){.th-home .th-float:before{animation:th-whatsapp-glow 4s ease-in-out 1s 3!important}}
