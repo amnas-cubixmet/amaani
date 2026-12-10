@@ -112,3 +112,16 @@
 }
 @keyframes th-brand-mark-in{from{opacity:.35;transform:scale(.8) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes th-brand-word-in{from{opacity:.4;transform:translateX(-5px)}to{opacity:1;transform:translateX(0)}}
+
+/* Lightweight WhatsApp attention cue; no layout movement or extra assets. */
+.th-home .th-float{isolation:isolate;transition:transform .18s ease,box-shadow .18s ease;-webkit-tap-highlight-color:transparent}
+.th-home .th-float:before{content:'';position:absolute;inset:-2px;border:2px solid var(--th-wine);border-radius:50%;pointer-events:none;opacity:0;z-index:-1}
+@media(prefers-reduced-motion:no-preference){
+ .th-home .th-float:before{animation:th-whatsapp-pulse 5s ease-out 1.2s 3}
+ .th-home .th-float>svg{animation:th-whatsapp-nudge 5s ease-in-out 1.2s 3;transform-origin:center}
+}
+@keyframes th-whatsapp-pulse{0%{transform:scale(1);opacity:0}4%{opacity:.45}26%,100%{transform:scale(1.48);opacity:0}}
+@keyframes th-whatsapp-nudge{0%,24%,100%{transform:rotate(0)}5%{transform:rotate(-9deg)}10%{transform:rotate(8deg)}15%{transform:rotate(-4deg)}20%{transform:rotate(0)}}
+@media(hover:hover){.th-home .th-float:hover{transform:translateY(-3px);box-shadow:0 8px 24px #590b3250}}
+.th-home .th-float:active{transform:scale(.94)}
+@media(prefers-reduced-motion:reduce){.th-home .th-float,.th-home .th-float:before,.th-home .th-float>svg{animation:none!important;transition:none!important;transform:none!important}}
