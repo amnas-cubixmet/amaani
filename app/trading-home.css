@@ -84,3 +84,23 @@
 /* Standard text-first navigation; retain functional menu and contact controls. */
 @media(max-width:680px){.th-nav-inner>.th-nav a{justify-content:flex-start;font-weight:550}.th-nav-inner>.th-nav a:after{content:none}.th-nav-inner>.th-nav a[aria-current="location"]{font-weight:700;background:#f2e6eb;box-shadow:none}}
 .th-card-copy a{justify-content:flex-start}.th-hero-actions a,.th-actions a{gap:8px}
+
+/* Lightweight menu motion: compositor-friendly transforms, no layout shift. */
+.th-menu-icon .th-menu-line{transform-box:view-box;transform-origin:12px 12px;transition:transform .24s cubic-bezier(.2,.75,.25,1)}
+.th-menu-icon:not(.is-open) .th-menu-line-bottom{transform:translateX(2px) scaleX(.75)}
+.th-menu-icon.is-open .th-menu-line-top{transform:rotate(45deg) translateY(4px)}
+.th-menu-icon.is-open .th-menu-line-bottom{transform:rotate(-45deg) translateY(-4px)}
+.th-nav a{transition:color .18s ease,background-color .18s ease}
+@media(min-width:681px){
+ .th-nav a:after{content:'';position:absolute;bottom:5px;left:0;right:0;height:2px;border-radius:2px;background:var(--th-wine);transform:scaleX(0);transform-origin:left;transition:transform .22s ease}
+ .th-nav a[aria-current="location"]:after,.th-nav a:hover:after{transform:scaleX(1)}
+}
+@media(max-width:680px){
+ .th-nav-inner>.th-nav{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:8px;max-height:calc(100dvh - 90px);overflow:auto;background:#fffdf9;border:1px solid #590b3222;border-radius:14px;box-shadow:0 14px 36px #3d082326;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-7px) scale(.985);transform-origin:top right;transition:opacity .2s ease,transform .22s cubic-bezier(.2,.75,.25,1),visibility 0s linear .22s}
+ .th-nav-inner>.th-nav.open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);transition-delay:0s;animation:none}
+ .th-menu-shade{animation:th-shade-in .2s ease-out both}
+ .th-home .th-menu{transition:background-color .2s ease,color .2s ease,border-color .2s ease,transform .15s ease}
+ .th-home .th-menu:active{transform:scale(.96)}
+}
+@keyframes th-shade-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.th-home .th-menu-line,.th-home .th-nav a:after,.th-home .th-nav-inner>.th-nav{transition:none!important;animation:none!important}}
