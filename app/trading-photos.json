@@ -1,0 +1,58 @@
+{
+  "hero": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Aerial_photograph_of_a_cargo_ship.jpg/1280px-Aerial_photograph_of_a_cargo_ship.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Aerial_photograph_of_a_cargo_ship.jpg",
+    "author": "Wilfredo Rodríguez (Wilfredor)",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "licenseLabel": "CC BY-SA 3.0",
+    "alt": "Aerial photograph of a container ship at sea"
+  },
+  "oil": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Vegetable_oils%2C_plantaardige_oli%C3%ABn.jpg/960px-Vegetable_oils%2C_plantaardige_oli%C3%ABn.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Vegetable_oils%2C_plantaardige_oli%C3%ABn.jpg",
+    "author": "Rasbak",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "licenseLabel": "CC BY-SA 3.0",
+    "alt": "Glass bottles containing a variety of vegetable oils"
+  },
+  "coconut": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Coconut_halves.JPG/960px-Coconut_halves.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Coconut_halves.JPG",
+    "author": "Clockery",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "licenseLabel": "CC BY 3.0",
+    "alt": "Two fresh coconut halves"
+  },
+  "produce": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Farm_vegetables.jpg/960px-Farm_vegetables.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Farm_vegetables.jpg",
+    "author": "Cloud2225",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "licenseLabel": "CC BY-SA 4.0",
+    "alt": "Fresh vegetables and green bananas"
+  },
+  "grain": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Uncooked_ST25_rice_on_bamboo_surface.jpg/960px-Uncooked_ST25_rice_on_bamboo_surface.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Uncooked_ST25_rice_on_bamboo_surface.jpg",
+    "author": "VinhNguyen.1257",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "licenseLabel": "CC BY-SA 4.0",
+    "alt": "Bowl of uncooked rice grains"
+  },
+  "spice": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Common_Indian_spices.jpg/960px-Common_Indian_spices.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Common_Indian_spices.jpg",
+    "author": "PilotChicago",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "licenseLabel": "CC BY-SA 4.0",
+    "alt": "Turmeric, mustard, chili and cumin spices"
+  },
+  "cargo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Container_ship_The_CSCL_Indian_Ocean_in_the_Port_of_Felixstowe_(43954818414).jpg/960px-Container_ship_The_CSCL_Indian_Ocean_in_the_Port_of_Felixstowe_(43954818414).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Container_ship_The_CSCL_Indian_Ocean_in_the_Port_of_Felixstowe_(43954818414).jpg",
+    "author": "John Fielding",
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "licenseLabel": "CC BY 2.0",
+    "alt": "Container ship and cargo handling cranes at a port"
+  }
+}

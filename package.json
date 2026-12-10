@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit",
     "test:territory": "node scripts/test-territory.mjs",
     "test:gps": "node scripts/test-gps.mjs",
-    "test:pwa": "node scripts/test-pwa.mjs"
+    "test:pwa": "node scripts/test-pwa.mjs",
+    "prebuild": "node scripts/cache-trading-photos.mjs",
+    "photos:cache": "node scripts/cache-trading-photos.mjs"
   },
   "dependencies": {
     "next": "^16.0.10",

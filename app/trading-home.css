@@ -29,3 +29,6 @@
 .th-photo-credits summary{cursor:pointer;min-height:32px;display:list-item;width:fit-content;color:#590b32}
 .th-photo-credits ul{padding-left:18px;overflow-wrap:anywhere}
 @media(max-width:680px){.th-photo-hero{border-radius:10px}.th-card-art{aspect-ratio:1.35}.th-art-caption{flex-wrap:wrap}.th-contact-art{width:min(100%,260px)}}
+
+/* Fast-loading, stable image containers. No invisible loading overlay. */
+.th-hero-art{background:#e5d9cd}.th-photo{color:#590b32;background:#e9ded4}.th-photo-hero{aspect-ratio:1.44;object-fit:cover}.th-step-art{aspect-ratio:2.3;background:#e7d7c9}.th-step-art>.th-step-number{position:static;padding:0;background:transparent;color:#590b32;font-size:clamp(28px,4vw,48px);font-weight:750;letter-spacing:-.06em}.th-step-art:after{content:'';height:2px;width:32px;background:#b57987;position:absolute;bottom:12px;left:calc(50% - 16px)}
