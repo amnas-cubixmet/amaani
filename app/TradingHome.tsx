@@ -9,32 +9,75 @@ const products=[
  {id:'spice',name:'Spices & dry goods',group:'Food essentials',desc:'Spices, dry fruits and food ingredient enquiries.',color:'#e9cbc4'},
  {id:'cargo',name:'Bulk trade',group:'Trade enquiries',desc:'Discuss quantity, packing and destination needs.',color:'#dce0e6'}
 ] as const;
-type Kind=typeof products[number]['id'];
 const groups=['All','Food essentials','Fresh produce','Trade enquiries'] as const;
 function Mark(){return <svg width="36" height="36" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 76H47V61H30V28H72V76H86V27Q86 14 72 14H28Q14 14 14 28V62Q14 76 30 76Z" fill="currentColor"/></svg>}
 function Arrow(){return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>}
 function Chat(){return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.8 7.3L3 20l1.2-4.4A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8 8c.4-1 1.4-.8 1.8.2l.7 1.5-.9 1c.8 1.5 1.8 2.5 3.4 3.3l1-1 1.7.8c1 .4 1 1.3 0 1.9-2.4 1.4-9.2-5.2-7.7-7.7Z"/></svg>}
-function Art({kind}:{kind:Kind}){return <svg className="th-art" viewBox="0 0 240 160" aria-hidden="true"><ellipse cx="120" cy="140" rx="78" ry="10" fill="#590b32" opacity=".09"/><g stroke="#590b32" strokeWidth="2.2" strokeLinejoin="round">
- {kind==='oil'&&<><path d="M89 35h34v19l15 19v56q0 8-8 8H82q-8 0-8-8V73l15-19Z" fill="#eab54b"/><rect x="87" y="26" width="38" height="13" rx="3" fill="#590b32"/><rect x="85" y="81" width="42" height="35" fill="#fff6df"/><path d="M106 87c-5 8-9 12-9 17a9 9 0 0 0 18 0c0-5-4-9-9-17Z" fill="#bb782b" stroke="none"/><path d="M148 83c18-23 37-20 39-3-9 19-25 24-40 16" fill="#78916b"/><circle cx="153" cy="114" r="19" fill="#dc9d32"/><circle cx="153" cy="114" r="7" fill="#835a32"/></>}
- {kind==='coconut'&&<><path d="M99 63c9-24 31-37 56-26 27 12 32 41 13 62-16 18-45 24-63 4-10-12-12-26-6-40Z" fill="#839665"/><path d="M145 43c-10 12-16 35-11 49" fill="none"/><ellipse cx="99" cy="111" rx="43" ry="27" transform="rotate(-17 99 111)" fill="#96613e"/><ellipse cx="99" cy="106" rx="36" ry="23" transform="rotate(-17 99 106)" fill="#fff7e8"/><ellipse cx="99" cy="107" rx="24" ry="13" transform="rotate(-17 99 107)" fill="#e7ded0" stroke="none"/><path d="M165 113q23-23 43-16-10 25-41 25" fill="#78916b"/></>}
- {kind==='produce'&&<><path d="M83 92c-20-18-12-49 10-47s28 32 13 47" fill="#dc9b36"/><path d="M97 45q9-19 23-11-7 16-23 11Z" fill="#829369"/><path d="M119 94c-18-22-6-48 17-46 25 2 32 29 12 47" fill="#d65e48"/><path d="m136 51-10-9 11 3 7-8 3 11 11 3-14 5" fill="#758b5e"/><path d="M152 91q-3-43 31-54-1 34-23 56" fill="#779461"/><path d="M57 94h126l-12 43H70Z" fill="#bd8256"/><path d="M78 100v30m20-30v34m22-34v34m22-34v34m20-34v30" opacity=".45"/><path d="M66 94h110" strokeWidth="5"/></>}
- {kind==='grain'&&<><path d="M81 48h78l-8 23q24 29 20 52-2 15-51 15t-51-15q-4-23 20-52Z" fill="#c89e75"/><path d="M89 70h62m-60 5h58" fill="none"/><rect x="91" y="92" width="58" height="28" fill="#fff6df"/><path d="M120 94v23m0-15-8-5m8 10 8-5m-8 10-8-4" stroke="#ac7d36" fill="none"/><path d="M171 49v68m0-49q-23-5-22-22 19 4 22 22Zm0 10q23-5 22-22-19 4-22 22Zm0 12q-23-5-22-22 19 4 22 22Z" fill="#e0ac51"/></>}
- {kind==='spice'&&<><ellipse cx="83" cy="96" rx="34" ry="12" fill="#d8a36a"/><path d="M49 96q4 36 34 36t34-36" fill="#ad7153"/><ellipse cx="83" cy="95" rx="29" ry="8" fill="#d17c37"/><ellipse cx="153" cy="107" rx="35" ry="12" fill="#d8a36a"/><path d="M118 107q4 29 35 29t35-29" fill="#be906d"/><ellipse cx="153" cy="106" rx="29" ry="8" fill="#c45749"/><path d="M106 60q26 10 36-19-6 34-31 38-13 1-5-19Z" fill="#c45749"/><path d="m140 45 8-8" stroke="#738858" strokeWidth="4"/><g fill="#81553d"><circle cx="82" cy="70" r="5"/><circle cx="91" cy="79" r="5"/><circle cx="73" cy="80" r="5"/></g></>}
- {kind==='cargo'&&<><path d="M118 57 152 40l38 18-35 18Z" fill="#f1d2aa"/><path d="M118 57v34l37 14V76Z" fill="#c99570"/><path d="m155 76 35-18v34l-35 13Z" fill="#e2b28d"/><path d="M50 80 97 58l51 23-48 24Z" fill="#e6bf94"/><path d="M50 80v47l50 17v-39Z" fill="#bf8e69"/><path d="m100 105 48-24v44l-48 19Z" fill="#d9a97c"/><path d="m74 69 49 23v20l-12 6V98L62 75" fill="#f5e5c9"/></>}
- </g></svg>}
-function Scene(){return <svg className="th-scene" viewBox="0 0 680 490" role="img" aria-label="Illustrated food supply journey with produce, a cargo ship and ocean">
- <defs><linearGradient id="thSky" x2="0" y2="1"><stop stopColor="#edcfb9"/><stop offset="1" stopColor="#f8f4ef"/></linearGradient><linearGradient id="thWater" x2="0" y2="1"><stop stopColor="#c9dcd1"/><stop offset="1" stopColor="#91b0a5"/></linearGradient><clipPath id="thClip"><rect width="680" height="490" rx="24"/></clipPath></defs>
- <g clipPath="url(#thClip)"><rect width="680" height="490" fill="url(#thSky)"/><circle cx="500" cy="114" r="74" fill="#efbd76"/>
- <g className="th-clouds" fill="#fff8ef"><path d="M45 83h164q-7-21-33-19-6-31-39-30-30 0-43 26-33-9-49 23Z"/><path d="M433 58h113q-12-19-33-17-12-27-39-10-11 1-16 12-17-4-25 15Z"/></g>
- <path d="M0 229Q80 146 166 199T340 205Q435 126 530 207T680 192V359H0Z" fill="#c6ceb2"/><path d="M0 271Q99 194 191 263T350 249Q467 204 680 258V384H0Z" fill="#89a384"/>
- <g fill="none" stroke="#587256" strokeWidth="5" strokeLinecap="round"><path d="M71 272q-18-86 3-135m0 3q-28-24-55 0m55 0q-10-34-35-37m35 37q15-35 40-33m-40 33q36-20 57 6m-57-6q-12 24-42 28"/><path d="M132 270q11-77 1-112m0 0q-29-28-53-8m53 8q9-33 33-33m-33 33q38-16 48 10"/></g>
- <path d="M0 315H680V490H0Z" fill="url(#thWater)"/><g className="th-waves" fill="none" stroke="#f8f4ef" strokeWidth="3" opacity=".75">{[395,450].map(y=><path key={y} d={'M-100 '+y+' '+Array(18).fill('q25 -12 50 0').join(' ')}/>)}</g>
- <g className="th-ship" stroke="#590b32" strokeWidth="2.5" strokeLinejoin="round"><path d="M272 290h323l52-29-29 86q-12 30-48 30H309q-22 0-37-27l-27-60Z" fill="#590b32"/><path d="M266 338h354l-12 17q-13 21-38 21H309q-24 0-43-38Z" fill="#a85d71" stroke="none"/><path d="M293 236h62v54h-62Zm12-28h37v28h-37Z" fill="#f8f4ef"/><path d="M323 208v-28m-15 8h30" fill="none"/><path d="M303 247h13v10h-13zm22 0h13v10h-13z" fill="#789b98" stroke="none"/>
- {[[362,258,'#c78a66'],[426,258,'#d5ac66'],[490,258,'#819a83'],[554,258,'#b7798a'],[394,224,'#e2c9ab'],[458,224,'#b7798a'],[522,224,'#e4b567']].map(([x,y,c],i)=><g key={i} transform={'translate('+x+' '+y+')'}><rect width="62" height="32" rx="2" fill={String(c)}/><path d="M12 5v22M24 5v22M38 5v22M50 5v22" strokeWidth="1" opacity=".6"/></g>)}<text x="380" y="332" fill="#fff8ef" stroke="none" fontFamily="system-ui,sans-serif" fontSize="16" fontWeight="700" letterSpacing="4">AMAANI</text></g>
- <path d="M0 350 220 339 302 403 257 490H0Z" fill="#dcc4a7"/><path d="M0 400h255m-255 45h240m-201-89-18 134m103-137-1 137m86-149 21 149" stroke="#b79272" strokeWidth="2" opacity=".55"/>
- <g stroke="#590b32" strokeWidth="2.5" strokeLinejoin="round"><path d="M48 367q-14-32 9-42 25-10 35 31m-13 11q-2-35 23-37 21-3 25 37" fill="#d79b42"/><path d="M60 326q-8-17 12-19 10 13-12 19" fill="#78916b"/><rect x="32" y="365" width="100" height="60" rx="4" fill="#c4946c"/><path d="M39 379h86m-86 16h86m-86 16h86M48 365v60m70-60v60" opacity=".55"/><path d="M172 389v-42l11-16v-14h23v14l11 16v42" fill="#e5b850"/><rect x="181" y="310" width="27" height="10" rx="2" fill="#590b32"/><rect x="178" y="357" width="33" height="21" fill="#fff4d8"/><rect x="144" y="389" width="100" height="67" rx="4" fill="#d4a77f"/><path d="M151 403h86m-86 19h86m-86 19h86m-77-52v67m68-67v67" opacity=".5"/></g>
- <path className="th-route" d="M212 163Q337 49 435 132T622 103" fill="none" stroke="#590b32" strokeWidth="2.5" strokeDasharray="7 9" opacity=".5"/><path d="m602 77 37 19-29 11-6 17-9-24-16-6Z" fill="#590b32"/>
- <rect x="24" y="24" width="132" height="35" rx="17" fill="#fffaf2" stroke="#590b32"/><circle cx="43" cy="41.5" r="4" fill="#78916b"/><text x="55" y="46" fontSize="12" fontFamily="system-ui,sans-serif" fontWeight="650" fill="#590b32">FOOD & TRADE</text></g></svg>}
+const photos={
+  "hero": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Aerial_photograph_of_a_cargo_ship.jpg/1280px-Aerial_photograph_of_a_cargo_ship.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Aerial_photograph_of_a_cargo_ship.jpg",
+    "author": "Wilfredo Rodríguez (Wilfredor)",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "licenseLabel": "CC BY-SA 3.0",
+    "alt": "Aerial photograph of a container ship at sea"
+  },
+  "oil": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Vegetable_oils%2C_plantaardige_oli%C3%ABn.jpg/960px-Vegetable_oils%2C_plantaardige_oli%C3%ABn.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Vegetable_oils%2C_plantaardige_oli%C3%ABn.jpg",
+    "author": "Rasbak",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "licenseLabel": "CC BY-SA 3.0",
+    "alt": "Glass bottles containing a variety of vegetable oils"
+  },
+  "coconut": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Coconut_halves.JPG/960px-Coconut_halves.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Coconut_halves.JPG",
+    "author": "Clockery",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "licenseLabel": "CC BY 3.0",
+    "alt": "Two fresh coconut halves"
+  },
+  "produce": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Farm_vegetables.jpg/960px-Farm_vegetables.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Farm_vegetables.jpg",
+    "author": "Cloud2225",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "licenseLabel": "CC BY-SA 4.0",
+    "alt": "Fresh vegetables and green bananas"
+  },
+  "grain": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Uncooked_ST25_rice_on_bamboo_surface.jpg/960px-Uncooked_ST25_rice_on_bamboo_surface.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Uncooked_ST25_rice_on_bamboo_surface.jpg",
+    "author": "VinhNguyen.1257",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "licenseLabel": "CC BY-SA 4.0",
+    "alt": "Bowl of uncooked rice grains"
+  },
+  "spice": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Common_Indian_spices.jpg/960px-Common_Indian_spices.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Common_Indian_spices.jpg",
+    "author": "PilotChicago",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "licenseLabel": "CC BY-SA 4.0",
+    "alt": "Turmeric, mustard, chili and cumin spices"
+  },
+  "cargo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Container_ship_The_CSCL_Indian_Ocean_in_the_Port_of_Felixstowe_(43954818414).jpg/960px-Container_ship_The_CSCL_Indian_Ocean_in_the_Port_of_Felixstowe_(43954818414).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Container_ship_The_CSCL_Indian_Ocean_in_the_Port_of_Felixstowe_(43954818414).jpg",
+    "author": "John Fielding",
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "licenseLabel": "CC BY 2.0",
+    "alt": "Container ship and cargo handling cranes at a port"
+  }
+} as const;
+type PhotoKey=keyof typeof photos;
+function Photo({kind,hero=false,decorative=false}:{kind:PhotoKey;hero?:boolean;decorative?:boolean}){
+ const [failed,setFailed]=useState(false);
+ const photo=photos[kind];
+ return failed?<div className={'th-photo-fallback'+(hero?' th-photo-hero':'')} role={decorative?undefined:'img'} aria-label={decorative?undefined:photo.alt}>{decorative?'':photo.alt}</div>:<img className={'th-photo'+(hero?' th-photo-hero':'')} src={photo.src} alt={decorative?'':photo.alt} width={hero?1280:960} height={hero?892:640} loading={hero?'eager':'lazy'} fetchPriority={hero?'high':'auto'} decoding="async" onError={()=>setFailed(true)}/>;
+}
+function Credits(){return <details className="th-photo-credits"><summary>Photography credits</summary><p>Representative photographs from Wikimedia Commons, not AMAANI-owned facilities, inventory or shipments. Images are displayed with responsive cropping.</p><ul>{Object.entries(photos).map(([key,photo])=><li key={key}><a href={photo.source} target="_blank" rel="noopener noreferrer">{photo.alt}</a> — {photo.author}, <a href={photo.license} target="_blank" rel="noopener noreferrer">{photo.licenseLabel}</a></li>)}</ul></details>}
 function Brand(){return <a href="#home" className="th-brand" aria-label="AMAANI home"><Mark/><span>AMAANI<small>TRADING</small></span></a>}
 export default function TradingHome(){
  const [filter,F]=useState<typeof groups[number]>('All'),[menu,M]=useState(false);
@@ -42,10 +85,10 @@ export default function TradingHome(){
  useEffect(()=>{if(!root.current||!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const o=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){e.target.classList.add('th-revealed');o.unobserve(e.target)}},{threshold:.12});root.current.querySelectorAll('[data-reveal]').forEach(el=>o.observe(el));return()=>o.disconnect()},[]);
  return <div ref={root} className="th-home"><header className="th-header"><div className="th-wrap th-nav-inner"><Brand/><button type="button" className="th-menu" aria-expanded={menu} aria-controls="th-nav" aria-label={menu?'Close menu':'Open menu'} onClick={()=>M(v=>!v)}>{menu?'Close':'Menu'}</button><nav id="th-nav" className={'th-nav'+(menu?' open':'')} aria-label="Main navigation">{[['#home','Home'],['#products','Products'],['#process','How it works'],['#contact','Contact']].map(([href,label])=><a key={href} href={href} onClick={()=>M(false)}>{label}</a>)}</nav><a className="th-btn th-primary th-header-cta" href={wa('Hello AMAANI, I have a business enquiry.')} target="_blank" rel="noopener noreferrer">Get in touch <Arrow/></a></div></header>
  <main id="home" className="th-main">
- <section className="th-wrap th-hero"><div><span className="th-kicker">FOOD & COMMODITY TRADING</span><h1>Good food.<br/>Better <em>connections.</em></h1><p>Food essentials and bulk trade enquiries. Connect with AMAANI to discuss sourcing, supply and your business requirements.</p><div className="th-actions"><a className="th-btn th-primary" href="#products">Explore products <Arrow/></a><a className="th-btn th-outline" href={wa('Hello AMAANI, I would like a quotation.')} target="_blank" rel="noopener noreferrer"><Chat/> Request a quote</a></div><div className="th-note">Food essentials <i/> Bulk enquiries <i/> Trade coordination</div></div><div className="th-hero-art"><Scene/><div className="th-art-caption"><span>01 / THE SUPPLY JOURNEY</span><span>From source to destination <Arrow/></span></div></div></section>
+ <section className="th-wrap th-hero"><div><span className="th-kicker">FOOD & COMMODITY TRADING</span><h1>Good food.<br/>Better <em>connections.</em></h1><p>Food essentials and bulk trade enquiries. Connect with AMAANI to discuss sourcing, supply and your business requirements.</p><div className="th-actions"><a className="th-btn th-primary" href="#products">Explore products <Arrow/></a><a className="th-btn th-outline" href={wa('Hello AMAANI, I would like a quotation.')} target="_blank" rel="noopener noreferrer"><Chat/> Request a quote</a></div><div className="th-note">Food essentials <i/> Bulk enquiries <i/> Trade coordination</div></div><div className="th-hero-art"><Photo kind="hero" hero/><div className="th-art-caption"><span>GLOBAL TRADE · REPRESENTATIVE PHOTO</span><span>From source to destination <Arrow/></span></div></div></section>
  <div className="th-ribbon"><div className="th-wrap"><span>FOOD ESSENTIALS</span><i>✳</i><span>SOURCING ENQUIRIES</span><i>✳</i><span>BUSINESS SUPPLY</span><i>✳</i><span>TRADE CONNECTIONS</span></div></div>
- <section id="products" className="th-wrap th-section" data-reveal><div className="th-section-head"><div><span className="th-kicker">01 / PRODUCT ENQUIRIES</span><h2>Everyday essentials.<br/><em>Business possibilities.</em></h2></div><p>Explore enquiry categories. Availability, specifications and pricing are confirmed on request.</p></div><div className="th-filters" aria-label="Product categories">{groups.map(g=><button type="button" key={g} aria-pressed={filter===g} onClick={()=>F(g)}>{g}</button>)}</div><div className="th-grid" aria-live="polite">{products.filter(c=>filter==='All'||c.group===filter).map(c=><article className="th-card" key={c.id}><div className="th-card-art" style={{background:c.color}}><span>{String(products.indexOf(c)+1).padStart(2,'0')}</span><Art kind={c.id}/></div><div className="th-card-copy"><h3>{c.name}</h3><p>{c.desc}</p><a href={wa('Hello AMAANI, I would like to enquire about '+c.name+'.')} target="_blank" rel="noopener noreferrer">Enquire now <Arrow/></a></div></article>)}</div></section>
- <section id="process" className="th-process"><div className="th-wrap th-section" data-reveal><div className="th-section-head"><div><span className="th-kicker">02 / THE JOURNEY</span><h2>From requirement<br/>to <em>the next step.</em></h2></div><p>A simple enquiry-led approach. Tell us your needs so we can discuss the right options.</p></div><div className="th-steps">{([{title:'Share your needs',desc:'Product, quantity and destination.',kind:'produce'},{title:'Discuss sourcing',desc:'Availability and specifications.',kind:'oil'},{title:'Confirm details',desc:'Packing, pricing and terms.',kind:'cargo'},{title:'Plan the supply',desc:'Next steps and delivery arrangements.',kind:'grain'}] as const).map((s,i)=><article key={s.title}><div className="th-step-art"><span>0{i+1}</span><Art kind={s.kind}/></div><h3>{s.title}</h3><p>{s.desc}</p></article>)}</div></div></section>
- <section id="contact" className="th-wrap th-section" data-reveal><div className="th-contact"><div><span className="th-kicker">03 / CONNECT WITH US</span><h2>Let's talk<br/><em>business.</em></h2><p>Tell us what you are looking for. Contact AMAANI to discuss your food and commodity requirements.</p><div className="th-actions"><a className="th-btn th-white" href={wa('Hello AMAANI, I would like to discuss a supply enquiry.')} target="_blank" rel="noopener noreferrer"><Chat/> WhatsApp us <Arrow/></a><a className="th-btn th-light" href="tel:+919526888999">Call +91 95268 88999</a></div></div><div className="th-contact-art" aria-hidden="true"><Art kind="cargo"/><strong>AMAANI</strong><small>LET'S CONNECT</small></div></div></section>
- </main><footer className="th-footer"><div className="th-wrap"><Brand/><p>Food & commodity trading enquiries.</p><a href="tel:+919526888999">+91 95268 88999</a><small>© AMAANI. All rights reserved.</small></div></footer><a className="th-float" href={wa('Hello AMAANI, I have a business enquiry.')} target="_blank" rel="noopener noreferrer" aria-label="Contact AMAANI on WhatsApp"><Chat/></a></div>
+ <section id="products" className="th-wrap th-section" data-reveal><div className="th-section-head"><div><span className="th-kicker">01 / PRODUCT ENQUIRIES</span><h2>Everyday essentials.<br/><em>Business possibilities.</em></h2></div><p>Explore enquiry categories. Photos are representative; availability, specifications and pricing are confirmed on request.</p></div><div className="th-filters" aria-label="Product categories">{groups.map(g=><button type="button" key={g} aria-pressed={filter===g} onClick={()=>F(g)}>{g}</button>)}</div><div className="th-grid" aria-live="polite">{products.filter(c=>filter==='All'||c.group===filter).map(c=><article className="th-card" key={c.id}><div className="th-card-art" style={{background:c.color}}><span>{String(products.indexOf(c)+1).padStart(2,'0')}</span><Photo kind={c.id}/></div><div className="th-card-copy"><h3>{c.name}</h3><p>{c.desc}</p><a href={wa('Hello AMAANI, I would like to enquire about '+c.name+'.')} target="_blank" rel="noopener noreferrer">Enquire now <Arrow/></a></div></article>)}</div></section>
+ <section id="process" className="th-process"><div className="th-wrap th-section" data-reveal><div className="th-section-head"><div><span className="th-kicker">02 / THE JOURNEY</span><h2>From requirement<br/>to <em>the next step.</em></h2></div><p>A simple enquiry-led approach. Tell us your needs so we can discuss the right options.</p></div><div className="th-steps">{([{title:'Share your needs',desc:'Product, quantity and destination.',kind:'produce'},{title:'Discuss sourcing',desc:'Availability and specifications.',kind:'oil'},{title:'Confirm details',desc:'Packing, pricing and terms.',kind:'cargo'},{title:'Plan the supply',desc:'Next steps and delivery arrangements.',kind:'grain'}] as const).map((s,i)=><article key={s.title}><div className="th-step-art"><span>0{i+1}</span><Photo kind={s.kind} decorative/></div><h3>{s.title}</h3><p>{s.desc}</p></article>)}</div></div></section>
+ <section id="contact" className="th-wrap th-section" data-reveal><div className="th-contact"><div><span className="th-kicker">03 / CONNECT WITH US</span><h2>Let's talk<br/><em>business.</em></h2><p>Tell us what you are looking for. Contact AMAANI to discuss your food and commodity requirements.</p><div className="th-actions"><a className="th-btn th-white" href={wa('Hello AMAANI, I would like to discuss a supply enquiry.')} target="_blank" rel="noopener noreferrer"><Chat/> WhatsApp us <Arrow/></a><a className="th-btn th-light" href="tel:+919526888999">Call +91 95268 88999</a></div></div><div className="th-contact-art" aria-hidden="true"><Photo kind="cargo" decorative/><strong>AMAANI</strong><small>LET'S CONNECT</small></div></div></section>
+ </main><footer className="th-footer"><div className="th-wrap"><Brand/><p>Food & commodity trading enquiries.</p><a href="tel:+919526888999">+91 95268 88999</a><small>© AMAANI. All rights reserved.</small><Credits/></div></footer><a className="th-float" href={wa('Hello AMAANI, I have a business enquiry.')} target="_blank" rel="noopener noreferrer" aria-label="Contact AMAANI on WhatsApp"><Chat/></a></div>
 }
