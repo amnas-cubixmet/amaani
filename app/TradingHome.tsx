@@ -32,7 +32,7 @@ function Photo({kind,hero=false,decorative=false}:{kind:PhotoKey;hero?:boolean;d
 function Credits(){return <details className="th-photo-credits"><summary>Photography credits</summary><p>Representative photographs from Wikimedia Commons, not AMAANI-owned facilities, inventory or shipments. Images may be resized, compressed and displayed with responsive cropping; original licenses remain applicable.</p><ul>{Object.entries(photos).map(([key,photo])=><li key={key}><a href={photo.source} target="_blank" rel="noopener noreferrer">{photo.alt}</a> — {photo.author}, <a href={photo.license} target="_blank" rel="noopener noreferrer">{photo.licenseLabel}</a></li>)}</ul></details>}
 function MenuIcon({open}:{open:boolean}){return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">{open?<path d="M6 6l12 12M18 6 6 18"/>:<><path d="M4 8h16M9 16h11"/></>}</svg>}
 function PlayIcon(){return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true"><path d="M9 5.5 19 12 9 18.5Z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="10"/></svg>}
-function Brand(){return <a href="#home" className="th-brand" aria-label="AMAANI home"><Mark/><span>AMAANI<small>TRADING</small></span></a>}
+function Brand(){return <a href="#home" className="th-brand" aria-label="AMAANI home"><Mark/><span>AMAANI</span></a>}
 export default function TradingHome(){
  const [filter,F]=useState<typeof groups[number]>('All'),[menu,M]=useState(false);
  const root=useRef<HTMLDivElement>(null);
