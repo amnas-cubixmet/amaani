@@ -8,6 +8,18 @@
       "Specify the oil type, such as coconut, sunflower or another vegetable oil.",
       "Share the intended use, preferred grade and any required product specifications.",
       "Indicate volume, container or bottle sizes, packing and delivery destination."
+    ],
+    "title": "Bulk Edible Oil & Cooking Oil Enquiries",
+    "overview": "Commercial buyers can use this enquiry category to discuss edible oil type, intended application and packing. For example, refined and unrefined oils may have different handling, storage and quality requirements. Specify the product rather than assuming oils are interchangeable.",
+    "qa": [
+      [
+        "What details help prepare an edible oil quotation?",
+        "Include oil type, required specification, quantity in litres or kilograms, pack format, delivery destination and requested date."
+      ],
+      [
+        "Can I request particular oil grades or pack sizes?",
+        "Yes, include the grade and pack sizes you require in your enquiry. Availability and suitability must be confirmed before any order."
+      ]
     ]
   },
   {
@@ -19,6 +31,18 @@
       "Identify the coconut product and form required, such as whole coconut, copra or desiccated coconut.",
       "Share grade, moisture or other relevant quality specifications.",
       "Specify quantity, packing preferences and destination."
+    ],
+    "title": "Bulk Coconut Products & Copra Sourcing",
+    "overview": "A coconut product enquiry should distinguish whole nuts, copra, oil and processed ingredients. Moisture, processing method, intended food use and packaging can affect suitability. Describe the exact form required so it can be discussed with the sourcing team.",
+    "qa": [
+      [
+        "How should I specify a copra requirement?",
+        "State the intended use, desired quality or moisture specification, required weight and packing. Confirm any tests or documents before agreeing terms."
+      ],
+      [
+        "Can I enquire about coconut-based ingredients?",
+        "Share the ingredient name, processing specification and intended application. Product availability and commercial terms are confirmed through enquiry."
+      ]
     ]
   },
   {
@@ -30,6 +54,18 @@
       "List the fruit or vegetable varieties, grades and approximate quantities.",
       "Share size, maturity, quality and packing requirements for each item.",
       "Specify delivery destination, required dates and any temperature-sensitive handling needs."
+    ],
+    "title": "Wholesale Fresh Produce & Onion Enquiries",
+    "overview": "Fresh produce requirements vary by variety, maturity, condition, size and season. Buyers should identify acceptable grades and delivery windows, along with any handling or temperature requirements. Do not assume a variety or seasonal quantity is available before confirmation.",
+    "qa": [
+      [
+        "What information is useful for a bulk onion enquiry?",
+        "Specify variety, size range, condition, quantity, packaging, destination and requested delivery window."
+      ],
+      [
+        "How should perishable produce be handled in an enquiry?",
+        "State temperature and handling needs, acceptable condition at delivery and time constraints. Discuss feasibility before committing to delivery."
+      ]
     ]
   },
   {
@@ -41,6 +77,18 @@
       "Specify the rice variety, grain or staple food and intended use.",
       "Share grade, grain size, moisture or other relevant quality requirements.",
       "Indicate quantity, bag sizes, destination and delivery schedule."
+    ],
+    "title": "Bulk Rice & Grains Sourcing Enquiries",
+    "overview": "Rice and grain buyers should specify the commodity, variety, grade and intended use. For rice, characteristics such as grain length, broken grain percentage and milling or processing type may matter. Compare offers on matching specifications and quantity units.",
+    "qa": [
+      [
+        "How do I request a bulk rice quote?",
+        "Include variety, required grade, broken grain tolerance if relevant, total quantity, bag size, destination and delivery date."
+      ],
+      [
+        "Can I request different grain varieties?",
+        "Include each required variety and quantity separately. Availability and specifications are reviewed before commercial terms are agreed."
+      ]
     ]
   },
   {
@@ -52,6 +100,18 @@
       "List the spices, dry fruits or ingredients and whether whole, ground or another form is needed.",
       "Share grade, quality, moisture and any testing or documentation requirements.",
       "Specify quantity, packing size, storage requirements and destination."
+    ],
+    "title": "Bulk Spices, Dry Fruits & Dry Goods Enquiries",
+    "overview": "Buyers can discuss whole spices, ground ingredients and dry goods by identifying the ingredient, form, quality requirements and intended food application. For processed ingredients, define any needed moisture, particle size, testing and packaging criteria before comparing offers.",
+    "qa": [
+      [
+        "What should a bulk spice specification include?",
+        "Name the spice, whole or ground form, desired grade, any testing requirements, weight and pack format."
+      ],
+      [
+        "Can I enquire about several dry goods together?",
+        "List each item separately with its quantity, quality and packaging needs. Combined availability and delivery arrangements must be confirmed."
+      ]
     ]
   },
   {
@@ -63,6 +123,18 @@
       "Identify the commodities, order volumes and whether the requirement is recurring or one-time.",
       "Share packing specifications, destination and preferred delivery arrangements.",
       "Discuss pricing, terms, applicable documentation and realistic delivery timelines before proceeding."
+    ],
+    "title": "Bulk Food Commodity Trade & Supply Enquiries",
+    "overview": "A bulk commodity requirement starts with a defined product list, commercial quantities and destination. Clarify whether the requirement is one-time or recurring, which packing formats are needed and what documents or delivery arrangements the buyer expects. Quotes depend on confirmed product and commercial details.",
+    "qa": [
+      [
+        "What should a bulk trade RFQ contain?",
+        "Include each commodity, specification, quantity, packing, destination, requested date and relevant commercial or documentation requirements."
+      ],
+      [
+        "Can I discuss recurring purchase requirements?",
+        "Yes, indicate estimated order frequency and expected quantities. Recurring availability and terms need separate confirmation."
+      ]
     ]
   }
 ]

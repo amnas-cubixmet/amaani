@@ -10,8 +10,9 @@
     "test:territory": "node scripts/test-territory.mjs",
     "test:gps": "node scripts/test-gps.mjs",
     "test:pwa": "node scripts/test-pwa.mjs",
-    "prebuild": "node scripts/optimize-trading-media.mjs && node scripts/cache-trading-photos.mjs",
-    "photos:cache": "node scripts/cache-trading-photos.mjs"
+    "prebuild": "node scripts/test-seo.mjs && node scripts/optimize-trading-media.mjs && node scripts/cache-trading-photos.mjs",
+    "photos:cache": "node scripts/cache-trading-photos.mjs",
+    "test:seo": "node scripts/test-seo.mjs"
   },
   "dependencies": {
     "next": "^16.0.10",

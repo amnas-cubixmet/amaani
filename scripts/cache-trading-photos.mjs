@@ -7,7 +7,8 @@ const photos=JSON.parse(await readFile(path.join(root,'app/trading-photos.json')
 const dest=path.join(root,'public/trading-photos');
 const cache={};
 await mkdir(dest,{recursive:true});
-const entries=Object.entries(photos);
+const localProducts=JSON.parse(await readFile(path.join(root,'app/trading-optimized-images.json'),'utf8'));
+const entries=Object.entries(photos).filter(([name])=>name==='hero'||name==='cargo'||!localProducts[name]);
 async function save([name,photo]){
  try{
   if(!/^[a-z]+$/.test(name))throw Error('Invalid image key');
