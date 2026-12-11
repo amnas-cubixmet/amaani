@@ -220,3 +220,21 @@
 @media(max-width:900px){.th-home .th-process .th-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 @media(max-width:680px){.th-home .th-steps>li>article{padding:12px;border-radius:12px}.th-home .th-process-visual{min-height:76px;padding:10px;gap:6px}.th-home .th-process-icon{width:48px;height:48px}.th-home .th-steps h3{font-size:15px;margin:12px 0 6px}.th-home .th-steps p{font-size:12px;line-height:1.55}.th-home .th-process .th-steps{gap:10px}.th-home .th-steps>li:nth-child(odd)>article{--th-delay:0ms}.th-home .th-steps>li:nth-child(even)>article{--th-delay:90ms}}
 @media(max-width:350px){.th-home .th-steps>li>article{padding:9px}.th-home .th-process .th-steps{gap:8px}.th-home .th-steps h3{font-size:14px}}
+
+/* Trade process: short, purposeful SVG micro-animations on scroll reveal. */
+@keyframes th-process-draw{from{stroke-dashoffset:1;opacity:.35}to{stroke-dashoffset:0;opacity:1}}
+@keyframes th-process-grow{0%{transform:scale(.55) rotate(-8deg);opacity:.45}65%{transform:scale(1.07) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes th-process-stamp{0%{transform:scale(.65);opacity:.3}65%{transform:scale(1.13);opacity:1}100%{transform:scale(1)}}
+@keyframes th-process-drive{0%{transform:translateX(-5px)}45%{transform:translateX(3px)}100%{transform:translateX(0)}}
+@keyframes th-process-speed{0%,100%{opacity:1;transform:translateX(0)}50%{opacity:.4;transform:translateX(-3px)}}
+.th-home .th-process-icon .th-icon-leaves{transform-box:fill-box;transform-origin:center bottom}
+.th-home .th-process-icon .th-icon-confirm{transform-box:fill-box;transform-origin:center}
+.th-home .th-process-icon :is(.th-icon-check-one,.th-icon-check-two,.th-icon-confirm-tick){stroke-dasharray:1;stroke-dashoffset:0}
+.th-home .th-steps .th-revealed .th-icon-check-one{animation:th-process-draw .55s ease-out calc(var(--th-delay,0ms) + 250ms) backwards}
+.th-home .th-steps .th-revealed .th-icon-check-two{animation:th-process-draw .55s ease-out calc(var(--th-delay,0ms) + 550ms) backwards}
+.th-home .th-steps .th-revealed .th-icon-leaves{animation:th-process-grow 1.15s ease-out calc(var(--th-delay,0ms) + 180ms) backwards}
+.th-home .th-steps .th-revealed .th-icon-confirm{animation:th-process-stamp .85s ease-out calc(var(--th-delay,0ms) + 200ms) backwards}
+.th-home .th-steps .th-revealed .th-icon-confirm-tick{animation:th-process-draw .55s ease-out calc(var(--th-delay,0ms) + 500ms) backwards}
+.th-home .th-steps .th-revealed .th-icon-truck{animation:th-process-drive 1.2s ease-in-out calc(var(--th-delay,0ms) + 200ms) backwards}
+.th-home .th-steps .th-revealed .th-icon-speed{animation:th-process-speed .6s ease-in-out calc(var(--th-delay,0ms) + 200ms) 2}
+@media(prefers-reduced-motion:reduce){.th-home .th-process-icon *{animation:none!important;transform:none!important;stroke-dashoffset:0!important;opacity:1!important}}
