@@ -4,6 +4,7 @@ import Image from 'next/image';
 import photos from './trading-photos.json';
 import cachedPhotos from './trading-photo-cache.json';
 import productImages from './trading-product-images.json';
+import optimizedImages from './trading-optimized-images.json';
 const wa=(text:string)=>'https://wa.me/919526888999?text='+encodeURIComponent(text);
 const products=[
  {id:'oil',name:'Edible oils',group:'Food essentials',desc:'Cooking oil and bulk edible oil requirements.',color:'#f1dba7'},
@@ -21,25 +22,53 @@ type PhotoKey=keyof typeof photos;
 const cache:Partial<Record<PhotoKey,string>>=cachedPhotos;
 const dimensions:Record<PhotoKey,[number,number]>={hero:[1280,892],oil:[960,678],coconut:[960,720],produce:[960,1280],grain:[960,1263],spice:[960,640],cargo:[960,757]};
 const productPaths:Partial<Record<PhotoKey,string>>=productImages;
+const optimizedPaths:Partial<Record<PhotoKey,string>>=optimizedImages;
+function MediaLoader({small=false}:{small?:boolean}){
+ return <div className={'th-media-loader'+(small?' th-media-loader-small':'')} aria-hidden="true"><div className="th-media-loader-mark"><Mark/></div>{!small&&<span>AMAANI</span>}</div>;
+}
 function Photo({kind,hero=false,decorative=false}:{kind:PhotoKey;hero?:boolean;decorative?:boolean}){
+ const frame=useRef<HTMLDivElement>(null);
  const [attempt,setAttempt]=useState(0);
  const [loadedKey,setLoadedKey]=useState('');
+ const [near,setNear]=useState(hero);
+ const [expired,setExpired]=useState(false);
  const photo=photos[kind];
  const preferred=!hero&&!decorative?productPaths[kind]:undefined;
+ const compressed=preferred?optimizedPaths[kind]:undefined;
  const cached=cache[kind];
  const candidates=[
+  ...(compressed?[{src:compressed,optimized:false,product:true}]:[]),
   ...(preferred?[{src:preferred,optimized:true,product:true},{src:preferred,optimized:false,product:true}]:[]),
   ...(cached?[{src:cached,optimized:true,product:false}]:[]),
   {src:photo.src,optimized:false,product:false}
  ];
- const selected=candidates[attempt];
- const sizes=hero?'(max-width: 680px) calc(100vw - 32px), (max-width: 900px) 48vw, (max-width: 1300px) 49vw, 640px':decorative?'(max-width: 680px) calc(100vw - 80px), (max-width: 1300px) 42vw, 520px':'(max-width: 350px) calc(100vw - 24px), (max-width: 680px) 48vw, (max-width: 1300px) 32vw, 400px';
+ const selected=expired?undefined:candidates[attempt];
  const imageKey=kind+':'+attempt;
- const className='th-photo'+(hero?' th-photo-hero':'')+(loadedKey===imageKey?' th-photo-ready':'');
+ const ready=loadedKey===imageKey;
+ useEffect(()=>{
+  if(near)return;
+  const node=frame.current;
+  if(!node||typeof IntersectionObserver==='undefined'){setNear(true);return}
+  const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setNear(true);observer.disconnect()}},{rootMargin:'320px 0px'});
+  observer.observe(node);return()=>observer.disconnect();
+ },[near]);
+ useEffect(()=>{
+  if(!near||!selected||ready)return;
+  const timer=window.setTimeout(()=>setAttempt(n=>n===attempt?n+1:n),4000);
+  return()=>window.clearTimeout(timer);
+ },[near,selected?.src,attempt,ready]);
+ // Absolute deadline begins only when the media approaches the viewport.
+ useEffect(()=>{
+  if(!near||expired||ready)return;
+  const timer=window.setTimeout(()=>setExpired(true),12000);
+  return()=>window.clearTimeout(timer);
+ },[near,expired,ready]);
+ const sizes=hero?'(max-width: 680px) calc(100vw - 32px), (max-width: 900px) 48vw, (max-width: 1300px) 49vw, 640px':decorative?'(max-width: 680px) calc(100vw - 80px), (max-width: 1300px) 42vw, 520px':'(max-width: 680px) 48vw, (max-width: 1300px) 32vw, 400px';
  const productAlt=products.find(p=>p.id===kind)?.name||photo.alt;
- if(!selected)return <div className={'th-photo-fallback'+(hero?' th-photo-hero':'')} role={decorative?undefined:'img'} aria-label={decorative?undefined:productAlt}>{decorative?'':productAlt}</div>;
- const [width,height]=selected.product?[960,640]:dimensions[kind];
- return <Image key={imageKey} className={className} src={selected.src} alt={decorative?'':selected.product?productAlt+' — illustrative product image':photo.alt} width={width} height={height} sizes={sizes} quality={75} preload={hero&&attempt===0} loading={hero?undefined:'lazy'} unoptimized={!selected.optimized} onLoad={()=>setLoadedKey(imageKey)} onError={()=>setAttempt(n=>n===attempt?n+1:n)}/>;
+ const [width,height]=selected?.product?[960,640]:dimensions[kind];
+ return <div ref={frame} className="th-media-slot" aria-busy={!!selected&&!ready}>
+  {selected?<><Image key={imageKey} className={'th-photo'+(hero?' th-photo-hero':'')+(ready?' th-photo-ready':'')} src={selected.src} alt={decorative?'':selected.product?productAlt+' — illustrative product image':photo.alt} width={width} height={height} sizes={sizes} quality={75} loading={hero?'eager':'lazy'} fetchPriority={hero?'high':'auto'} decoding="async" unoptimized={!selected.optimized} onLoad={()=>setLoadedKey(imageKey)} onError={()=>setAttempt(n=>n===attempt?n+1:n)}/>{!ready&&<MediaLoader/>}</>:<div className="th-photo-fallback" role={decorative?undefined:'img'} aria-label={decorative?undefined:productAlt}><Mark/>{!decorative&&<span>{productAlt}</span>}</div>}
+ </div>;
 }
 function MenuIcon({open}:{open:boolean}){return <svg className={'th-menu-icon'+(open?' is-open':'')} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path className="th-menu-line th-menu-line-top" d="M4 8h16"/><path className="th-menu-line th-menu-line-bottom" d="M4 16h16"/></svg>}
 const navItems=[{id:'home',label:'Home'},{id:'products',label:'Products'},{id:'process',label:'How it works'},{id:'contact',label:'Contact'}] as const;
@@ -52,7 +81,12 @@ function ProcessIcon({step}:{step:number}){
 }
 function HeroMedia({videoAvailable}:{videoAvailable:boolean}){
  const videoRef=useRef<HTMLVideoElement>(null);
- const [ready,setReady]=useState(false),[failed,setFailed]=useState(false);
+ const [ready,setReady]=useState(false),[failed,setFailed]=useState(false),[timedOut,setTimedOut]=useState(false);
+ useEffect(()=>{
+  if(!videoAvailable||ready||failed)return;
+  const timer=window.setTimeout(()=>setTimedOut(true),9000);
+  return()=>window.clearTimeout(timer);
+ },[videoAvailable,ready,failed]);
  useEffect(()=>{
   const video=videoRef.current;
   if(!videoAvailable||failed||!video)return;
@@ -75,6 +109,7 @@ function HeroMedia({videoAvailable}:{videoAvailable:boolean}){
  },[videoAvailable,failed]);
  return <div className="th-hero-photo-frame"><Photo kind="hero" hero/>
  {videoAvailable&&!failed&&<video ref={videoRef} className={'th-hero-video'+(ready?' is-ready':'')} src="/amaani-hero.mp4" autoPlay muted loop playsInline preload="auto" disablePictureInPicture aria-hidden="true" onPlaying={()=>setReady(true)} onError={()=>setFailed(true)}/>}
+ {videoAvailable&&!ready&&!failed&&!timedOut&&<div className="th-video-status"><MediaLoader small/></div>}
  </div>;
 }
 export default function TradingHome({heroVideoAvailable=false}:{heroVideoAvailable?:boolean}){
@@ -108,34 +143,41 @@ export default function TradingHome({heroVideoAvailable=false}:{heroVideoAvailab
  },[]);
  useEffect(()=>{
   const container=root.current;
-  if(!container||!('IntersectionObserver' in window))return;
-  const observer=new IntersectionObserver(entries=>{
-   for(const entry of entries){
-    if(!entry.isIntersecting)continue;
-    entry.target.classList.add('th-revealed');
-    observer.unobserve(entry.target);
-   }
-  },{threshold:.06,rootMargin:'0px 0px -12px 0px'});
-  container.querySelectorAll('[data-reveal]:not(.th-revealed)').forEach(el=>observer.observe(el));
-  return()=>observer.disconnect();
+  if(!container)return;
+  const once=Array.from(container.querySelectorAll<HTMLElement>('[data-reveal]:not(.th-revealed)'));
+  const repeat=Array.from(container.querySelectorAll<HTMLElement>('[data-process-reveal]'));
+  const repeatSet=new Set(repeat);
+  const activate=(node:HTMLElement,visible:boolean,ratio:number)=>{
+   if(repeatSet.has(node)){
+    const card=node.firstElementChild;
+    if(!card)return;
+    if(!visible)card.classList.remove('th-revealed');
+    else if(ratio>=.08)card.classList.add('th-revealed');
+   }else if(visible)node.classList.add('th-revealed');
+  };
+  if(typeof IntersectionObserver!=='undefined'){
+   const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+     const node=entry.target as HTMLElement;
+     activate(node,entry.isIntersecting,entry.intersectionRatio);
+     if(!repeatSet.has(node)&&entry.isIntersecting)observer.unobserve(node);
+    }
+   },{threshold:[0,.08]});
+   [...once,...repeat].forEach(node=>observer.observe(node));
+   return()=>observer.disconnect();
+  }
+  // Browser fallback: passive scroll + a single animation-frame geometry check.
+  let frame=0;
+  const update=()=>{frame=0;for(const node of [...once,...repeat]){
+   if(!repeatSet.has(node)&&node.classList.contains('th-revealed'))continue;
+   const rect=node.getBoundingClientRect();
+   const h=Math.max(0,Math.min(rect.bottom,window.innerHeight)-Math.max(0,rect.top));
+   activate(node,h>0,h/Math.max(1,rect.height));
+  }};
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
+  update();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);
+  return()=>{if(frame)cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule)};
  },[filter]);
- // Observe the stationary list item rather than its animated child.
- // Rearm only after a complete viewport exit to avoid flicker at the edge.
- useEffect(()=>{
-  const container=root.current;
-  if(!container||!('IntersectionObserver' in window))return;
-  const items=Array.from(container.querySelectorAll<HTMLElement>('[data-process-reveal]'));
-  const observer=new IntersectionObserver(entries=>{
-   for(const entry of entries){
-    const card=entry.target.firstElementChild;
-    if(!card)continue;
-    if(!entry.isIntersecting)card.classList.remove('th-revealed');
-    else if(entry.intersectionRatio>=.12)card.classList.add('th-revealed');
-   }
-  },{threshold:[0,.12]});
-  items.forEach(item=>observer.observe(item));
-  return()=>observer.disconnect();
- },[]);
  return <div ref={root} className="th-home"><header ref={header} className="th-header"><div className="th-wrap th-nav-inner"><Brand/><button ref={menuButton} type="button" className="th-menu" aria-expanded={menu} aria-controls="th-nav" aria-label={menu?'Close menu':'Open menu'} onClick={()=>M(v=>!v)}><MenuIcon open={menu}/></button><nav id="th-nav" className={'th-nav'+(menu?' open':'')} aria-label="Main navigation">{navItems.map(item=><a key={item.id} href={'#'+item.id} aria-current={active===item.id?'location':undefined} onClick={()=>{setActive(item.id);M(false)}}><span>{item.label}</span></a>)}</nav><a className="th-btn th-primary th-header-cta" href={wa('Hello AMAANI, I have a business enquiry.')} target="_blank" rel="noopener noreferrer">Get in touch</a></div></header>
  {menu&&<div className="th-menu-shade" aria-hidden="true" onClick={()=>M(false)}/>}
  <main id="home" className="th-main">
