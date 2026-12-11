@@ -1,0 +1,68 @@
+[
+  {
+    "key": "oil",
+    "slug": "edible-oils",
+    "name": "Edible oils",
+    "intro": "Discuss cooking oil and bulk edible oil requirements for your business.",
+    "details": [
+      "Specify the oil type, such as coconut, sunflower or another vegetable oil.",
+      "Share the intended use, preferred grade and any required product specifications.",
+      "Indicate volume, container or bottle sizes, packing and delivery destination."
+    ]
+  },
+  {
+    "key": "coconut",
+    "slug": "coconut-products",
+    "name": "Coconut products",
+    "intro": "Discuss coconut, copra and coconut-based food ingredient sourcing requirements.",
+    "details": [
+      "Identify the coconut product and form required, such as whole coconut, copra or desiccated coconut.",
+      "Share grade, moisture or other relevant quality specifications.",
+      "Specify quantity, packing preferences and destination."
+    ]
+  },
+  {
+    "key": "produce",
+    "slug": "fresh-produce",
+    "name": "Fresh produce",
+    "intro": "Discuss fruit, vegetable and onion sourcing enquiries.",
+    "details": [
+      "List the fruit or vegetable varieties, grades and approximate quantities.",
+      "Share size, maturity, quality and packing requirements for each item.",
+      "Specify delivery destination, required dates and any temperature-sensitive handling needs."
+    ]
+  },
+  {
+    "key": "grain",
+    "slug": "rice-grains",
+    "name": "Rice & grains",
+    "intro": "Discuss rice, grains and staple food requirements for bulk purchasing.",
+    "details": [
+      "Specify the rice variety, grain or staple food and intended use.",
+      "Share grade, grain size, moisture or other relevant quality requirements.",
+      "Indicate quantity, bag sizes, destination and delivery schedule."
+    ]
+  },
+  {
+    "key": "spice",
+    "slug": "spices-dry-goods",
+    "name": "Spices & dry goods",
+    "intro": "Discuss spices, dry fruits and food ingredient sourcing enquiries.",
+    "details": [
+      "List the spices, dry fruits or ingredients and whether whole, ground or another form is needed.",
+      "Share grade, quality, moisture and any testing or documentation requirements.",
+      "Specify quantity, packing size, storage requirements and destination."
+    ]
+  },
+  {
+    "key": "cargo",
+    "slug": "bulk-trade",
+    "name": "Bulk trade",
+    "intro": "Discuss bulk food and commodity trade, quantity, packing and destination requirements.",
+    "details": [
+      "Identify the commodities, order volumes and whether the requirement is recurring or one-time.",
+      "Share packing specifications, destination and preferred delivery arrangements.",
+      "Discuss pricing, terms, applicable documentation and realistic delivery timelines before proceeding."
+    ]
+  }
+]
