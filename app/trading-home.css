@@ -113,19 +113,16 @@
 @keyframes th-brand-mark-in{from{opacity:.35;transform:scale(.8) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes th-brand-word-in{from{opacity:.4;transform:translateX(-5px)}to{opacity:1;transform:translateX(0)}}
 
-/* AMAANI brand-coloured WhatsApp styling. The same gentle opacity cue works with either
-   motion preference, without shaking, scaling, or moving the button. */
+/* AMAANI brand-coloured WhatsApp styling. */
 .th-home .th-float{background:var(--th-wine);color:#fff;width:56px;height:56px;border:2px solid #fff;box-shadow:0 4px 16px #590b3233;isolation:isolate;-webkit-tap-highlight-color:transparent;transition:background-color .18s ease}
 .th-home .th-float>svg{width:30px;height:30px;filter:drop-shadow(0 1px 1px #590b3233)}
 .th-home .th-float:before{content:'';position:absolute;inset:-7px;border:2px solid var(--th-wine);border-radius:50%;pointer-events:none;opacity:0;z-index:-1;animation:th-whatsapp-glow 4s ease-in-out 1s 3}
 @keyframes th-whatsapp-glow{0%,100%{opacity:0}30%,45%{opacity:.62}75%{opacity:.12}}
 @media(hover:hover){.th-home .th-float:hover{background:#73234b}}
 .th-home .th-float:active{background:#3d0823}
-@media(prefers-reduced-motion:reduce){.th-home .th-float:before{animation:th-whatsapp-glow 4s ease-in-out 1s 3!important}}
 
-/* Mobile-first cinematic entrances. Only transform and opacity animate;
-   layout, image sizing and click targets remain stable. The same short,
-   bounded effects run for both motion preferences, as requested. */
+/* Mobile-first cinematic entrances. Transform and opacity keep layout,
+   image sizing and click targets stable. */
 .th-hero-photo-frame{overflow:hidden;border-radius:16px;isolation:isolate}
 @media(max-width:680px){.th-hero-photo-frame{border-radius:10px}}
 .th-home{--th-ease:cubic-bezier(.16,1,.3,1)}
