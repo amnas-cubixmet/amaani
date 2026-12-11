@@ -1,0 +1,1234 @@
+{
+  "global.phone": {
+    "value": "+91 95268 88999",
+    "label": "Phone and WhatsApp number (international format)",
+    "group": "Global settings",
+    "kind": "phone"
+  },
+  "global.quoteTemplate": {
+    "value": "Hello AMAANI, I would like to request a quote.\nProduct category: {{category}}\nProduct/specification: \nQuantity: \nPacking: \nDelivery destination: \nRequired date: ",
+    "label": "Quotation WhatsApp message — {{category}} is replaced automatically",
+    "group": "Global settings",
+    "kind": "long"
+  },
+  "global.video": {
+    "value": "on",
+    "label": "Hero background video",
+    "group": "Global settings",
+    "kind": "choice",
+    "choices": [
+      "on",
+      "off"
+    ]
+  },
+  "global.heroPoster": {
+    "value": "default",
+    "label": "Hero fallback image",
+    "group": "Global settings",
+    "kind": "choice",
+    "choices": [
+      "default",
+      "/images/edible-oils.png",
+      "/images/coconut-products.png",
+      "/images/fresh-produce.png",
+      "/images/rice-grains.png",
+      "/images/spices-dry-goods.png",
+      "/images/bulk-trade.png"
+    ]
+  },
+  "global.contactImage": {
+    "value": "default",
+    "label": "Contact section image",
+    "group": "Global settings",
+    "kind": "choice",
+    "choices": [
+      "default",
+      "/images/edible-oils.png",
+      "/images/coconut-products.png",
+      "/images/fresh-produce.png",
+      "/images/rice-grains.png",
+      "/images/spices-dry-goods.png",
+      "/images/bulk-trade.png"
+    ]
+  },
+  "home.seoTitle": {
+    "value": "AMAANI | Bulk Food Sourcing & Commodity Trading",
+    "label": "SEO page title",
+    "group": "Homepage",
+    "kind": "short"
+  },
+  "home.seoDescription": {
+    "value": "Explore bulk food and commodity sourcing with AMAANI. Enquire about edible oils, coconut products, fresh produce, rice, grains and spices.",
+    "label": "SEO meta description",
+    "group": "Homepage",
+    "kind": "long"
+  },
+  "product.oil.name": {
+    "value": "Edible oils",
+    "label": "Category name",
+    "group": "Edible oils — product page",
+    "kind": "short"
+  },
+  "product.oil.title": {
+    "value": "Bulk Edible Oil & Cooking Oil Enquiries",
+    "label": "Page heading",
+    "group": "Edible oils — product page",
+    "kind": "short"
+  },
+  "product.oil.intro": {
+    "value": "Discuss cooking oil and bulk edible oil requirements for your business.",
+    "label": "Introduction",
+    "group": "Edible oils — product page",
+    "kind": "long"
+  },
+  "product.oil.overview": {
+    "value": "Commercial buyers can use this enquiry category to discuss edible oil type, intended application and packing. For example, refined and unrefined oils may have different handling, storage and quality requirements. Specify the product rather than assuming oils are interchangeable.",
+    "label": "Overview",
+    "group": "Edible oils — product page",
+    "kind": "long"
+  },
+  "product.oil.seoTitle": {
+    "value": "Bulk Edible Oil & Cooking Oil Enquiries | AMAANI",
+    "label": "SEO page title",
+    "group": "Edible oils — product page",
+    "kind": "short"
+  },
+  "product.oil.seoDescription": {
+    "value": "Discuss cooking oil and bulk edible oil requirements for your business.",
+    "label": "SEO description",
+    "group": "Edible oils — product page",
+    "kind": "long"
+  },
+  "product.oil.image": {
+    "value": "/images/edible-oils.png",
+    "label": "Product image (existing website assets)",
+    "group": "Edible oils — product page",
+    "kind": "choice",
+    "choices": [
+      "/images/edible-oils.png",
+      "/images/coconut-products.png",
+      "/images/fresh-produce.png",
+      "/images/rice-grains.png",
+      "/images/spices-dry-goods.png",
+      "/images/bulk-trade.png"
+    ]
+  },
+  "product.oil.alt": {
+    "value": "Edible oils — illustrative product photograph",
+    "label": "Image alt text",
+    "group": "Edible oils — product page",
+    "kind": "long"
+  },
+  "product.oil.detail0": {
+    "value": "Specify the oil type, such as coconut, sunflower or another vegetable oil.",
+    "label": "Enquiry requirement 1",
+    "group": "Edible oils — product page",
+    "kind": "long"
+  },
+  "product.oil.detail1": {
+    "value": "Share the intended use, preferred grade and any required product specifications.",
+    "label": "Enquiry requirement 2",
+    "group": "Edible oils — product page",
+    "kind": "long"
+  },
+  "product.oil.detail2": {
+    "value": "Indicate volume, container or bottle sizes, packing and delivery destination.",
+    "label": "Enquiry requirement 3",
+    "group": "Edible oils — product page",
+    "kind": "long"
+  },
+  "product.oil.question0": {
+    "value": "What details help prepare an edible oil quotation?",
+    "label": "Buyer question 1",
+    "group": "Edible oils — product page",
+    "kind": "long"
+  },
+  "product.oil.answer0": {
+    "value": "Include oil type, required specification, quantity in litres or kilograms, pack format, delivery destination and requested date.",
+    "label": "Buyer answer 1",
+    "group": "Edible oils — product page",
+    "kind": "long"
+  },
+  "product.oil.question1": {
+    "value": "Can I request particular oil grades or pack sizes?",
+    "label": "Buyer question 2",
+    "group": "Edible oils — product page",
+    "kind": "long"
+  },
+  "product.oil.answer1": {
+    "value": "Yes, include the grade and pack sizes you require in your enquiry. Availability and suitability must be confirmed before any order.",
+    "label": "Buyer answer 2",
+    "group": "Edible oils — product page",
+    "kind": "long"
+  },
+  "product.coconut.name": {
+    "value": "Coconut products",
+    "label": "Category name",
+    "group": "Coconut products — product page",
+    "kind": "short"
+  },
+  "product.coconut.title": {
+    "value": "Bulk Coconut Products & Copra Sourcing",
+    "label": "Page heading",
+    "group": "Coconut products — product page",
+    "kind": "short"
+  },
+  "product.coconut.intro": {
+    "value": "Discuss coconut, copra and coconut-based food ingredient sourcing requirements.",
+    "label": "Introduction",
+    "group": "Coconut products — product page",
+    "kind": "long"
+  },
+  "product.coconut.overview": {
+    "value": "A coconut product enquiry should distinguish whole nuts, copra, oil and processed ingredients. Moisture, processing method, intended food use and packaging can affect suitability. Describe the exact form required so it can be discussed with the sourcing team.",
+    "label": "Overview",
+    "group": "Coconut products — product page",
+    "kind": "long"
+  },
+  "product.coconut.seoTitle": {
+    "value": "Bulk Coconut Products & Copra Sourcing | AMAANI",
+    "label": "SEO page title",
+    "group": "Coconut products — product page",
+    "kind": "short"
+  },
+  "product.coconut.seoDescription": {
+    "value": "Discuss coconut, copra and coconut-based food ingredient sourcing requirements.",
+    "label": "SEO description",
+    "group": "Coconut products — product page",
+    "kind": "long"
+  },
+  "product.coconut.image": {
+    "value": "/images/coconut-products.png",
+    "label": "Product image (existing website assets)",
+    "group": "Coconut products — product page",
+    "kind": "choice",
+    "choices": [
+      "/images/edible-oils.png",
+      "/images/coconut-products.png",
+      "/images/fresh-produce.png",
+      "/images/rice-grains.png",
+      "/images/spices-dry-goods.png",
+      "/images/bulk-trade.png"
+    ]
+  },
+  "product.coconut.alt": {
+    "value": "Coconut products — illustrative product photograph",
+    "label": "Image alt text",
+    "group": "Coconut products — product page",
+    "kind": "long"
+  },
+  "product.coconut.detail0": {
+    "value": "Identify the coconut product and form required, such as whole coconut, copra or desiccated coconut.",
+    "label": "Enquiry requirement 1",
+    "group": "Coconut products — product page",
+    "kind": "long"
+  },
+  "product.coconut.detail1": {
+    "value": "Share grade, moisture or other relevant quality specifications.",
+    "label": "Enquiry requirement 2",
+    "group": "Coconut products — product page",
+    "kind": "long"
+  },
+  "product.coconut.detail2": {
+    "value": "Specify quantity, packing preferences and destination.",
+    "label": "Enquiry requirement 3",
+    "group": "Coconut products — product page",
+    "kind": "long"
+  },
+  "product.coconut.question0": {
+    "value": "How should I specify a copra requirement?",
+    "label": "Buyer question 1",
+    "group": "Coconut products — product page",
+    "kind": "long"
+  },
+  "product.coconut.answer0": {
+    "value": "State the intended use, desired quality or moisture specification, required weight and packing. Confirm any tests or documents before agreeing terms.",
+    "label": "Buyer answer 1",
+    "group": "Coconut products — product page",
+    "kind": "long"
+  },
+  "product.coconut.question1": {
+    "value": "Can I enquire about coconut-based ingredients?",
+    "label": "Buyer question 2",
+    "group": "Coconut products — product page",
+    "kind": "long"
+  },
+  "product.coconut.answer1": {
+    "value": "Share the ingredient name, processing specification and intended application. Product availability and commercial terms are confirmed through enquiry.",
+    "label": "Buyer answer 2",
+    "group": "Coconut products — product page",
+    "kind": "long"
+  },
+  "product.produce.name": {
+    "value": "Fresh produce",
+    "label": "Category name",
+    "group": "Fresh produce — product page",
+    "kind": "short"
+  },
+  "product.produce.title": {
+    "value": "Wholesale Fresh Produce & Onion Enquiries",
+    "label": "Page heading",
+    "group": "Fresh produce — product page",
+    "kind": "short"
+  },
+  "product.produce.intro": {
+    "value": "Discuss fruit, vegetable and onion sourcing enquiries.",
+    "label": "Introduction",
+    "group": "Fresh produce — product page",
+    "kind": "long"
+  },
+  "product.produce.overview": {
+    "value": "Fresh produce requirements vary by variety, maturity, condition, size and season. Buyers should identify acceptable grades and delivery windows, along with any handling or temperature requirements. Do not assume a variety or seasonal quantity is available before confirmation.",
+    "label": "Overview",
+    "group": "Fresh produce — product page",
+    "kind": "long"
+  },
+  "product.produce.seoTitle": {
+    "value": "Wholesale Fresh Produce & Onion Enquiries | AMAANI",
+    "label": "SEO page title",
+    "group": "Fresh produce — product page",
+    "kind": "short"
+  },
+  "product.produce.seoDescription": {
+    "value": "Discuss fruit, vegetable and onion sourcing enquiries.",
+    "label": "SEO description",
+    "group": "Fresh produce — product page",
+    "kind": "long"
+  },
+  "product.produce.image": {
+    "value": "/images/fresh-produce.png",
+    "label": "Product image (existing website assets)",
+    "group": "Fresh produce — product page",
+    "kind": "choice",
+    "choices": [
+      "/images/edible-oils.png",
+      "/images/coconut-products.png",
+      "/images/fresh-produce.png",
+      "/images/rice-grains.png",
+      "/images/spices-dry-goods.png",
+      "/images/bulk-trade.png"
+    ]
+  },
+  "product.produce.alt": {
+    "value": "Fresh produce — illustrative product photograph",
+    "label": "Image alt text",
+    "group": "Fresh produce — product page",
+    "kind": "long"
+  },
+  "product.produce.detail0": {
+    "value": "List the fruit or vegetable varieties, grades and approximate quantities.",
+    "label": "Enquiry requirement 1",
+    "group": "Fresh produce — product page",
+    "kind": "long"
+  },
+  "product.produce.detail1": {
+    "value": "Share size, maturity, quality and packing requirements for each item.",
+    "label": "Enquiry requirement 2",
+    "group": "Fresh produce — product page",
+    "kind": "long"
+  },
+  "product.produce.detail2": {
+    "value": "Specify delivery destination, required dates and any temperature-sensitive handling needs.",
+    "label": "Enquiry requirement 3",
+    "group": "Fresh produce — product page",
+    "kind": "long"
+  },
+  "product.produce.question0": {
+    "value": "What information is useful for a bulk onion enquiry?",
+    "label": "Buyer question 1",
+    "group": "Fresh produce — product page",
+    "kind": "long"
+  },
+  "product.produce.answer0": {
+    "value": "Specify variety, size range, condition, quantity, packaging, destination and requested delivery window.",
+    "label": "Buyer answer 1",
+    "group": "Fresh produce — product page",
+    "kind": "long"
+  },
+  "product.produce.question1": {
+    "value": "How should perishable produce be handled in an enquiry?",
+    "label": "Buyer question 2",
+    "group": "Fresh produce — product page",
+    "kind": "long"
+  },
+  "product.produce.answer1": {
+    "value": "State temperature and handling needs, acceptable condition at delivery and time constraints. Discuss feasibility before committing to delivery.",
+    "label": "Buyer answer 2",
+    "group": "Fresh produce — product page",
+    "kind": "long"
+  },
+  "product.grain.name": {
+    "value": "Rice & grains",
+    "label": "Category name",
+    "group": "Rice & grains — product page",
+    "kind": "short"
+  },
+  "product.grain.title": {
+    "value": "Bulk Rice & Grains Sourcing Enquiries",
+    "label": "Page heading",
+    "group": "Rice & grains — product page",
+    "kind": "short"
+  },
+  "product.grain.intro": {
+    "value": "Discuss rice, grains and staple food requirements for bulk purchasing.",
+    "label": "Introduction",
+    "group": "Rice & grains — product page",
+    "kind": "long"
+  },
+  "product.grain.overview": {
+    "value": "Rice and grain buyers should specify the commodity, variety, grade and intended use. For rice, characteristics such as grain length, broken grain percentage and milling or processing type may matter. Compare offers on matching specifications and quantity units.",
+    "label": "Overview",
+    "group": "Rice & grains — product page",
+    "kind": "long"
+  },
+  "product.grain.seoTitle": {
+    "value": "Bulk Rice & Grains Sourcing Enquiries | AMAANI",
+    "label": "SEO page title",
+    "group": "Rice & grains — product page",
+    "kind": "short"
+  },
+  "product.grain.seoDescription": {
+    "value": "Discuss rice, grains and staple food requirements for bulk purchasing.",
+    "label": "SEO description",
+    "group": "Rice & grains — product page",
+    "kind": "long"
+  },
+  "product.grain.image": {
+    "value": "/images/rice-grains.png",
+    "label": "Product image (existing website assets)",
+    "group": "Rice & grains — product page",
+    "kind": "choice",
+    "choices": [
+      "/images/edible-oils.png",
+      "/images/coconut-products.png",
+      "/images/fresh-produce.png",
+      "/images/rice-grains.png",
+      "/images/spices-dry-goods.png",
+      "/images/bulk-trade.png"
+    ]
+  },
+  "product.grain.alt": {
+    "value": "Rice & grains — illustrative product photograph",
+    "label": "Image alt text",
+    "group": "Rice & grains — product page",
+    "kind": "long"
+  },
+  "product.grain.detail0": {
+    "value": "Specify the rice variety, grain or staple food and intended use.",
+    "label": "Enquiry requirement 1",
+    "group": "Rice & grains — product page",
+    "kind": "long"
+  },
+  "product.grain.detail1": {
+    "value": "Share grade, grain size, moisture or other relevant quality requirements.",
+    "label": "Enquiry requirement 2",
+    "group": "Rice & grains — product page",
+    "kind": "long"
+  },
+  "product.grain.detail2": {
+    "value": "Indicate quantity, bag sizes, destination and delivery schedule.",
+    "label": "Enquiry requirement 3",
+    "group": "Rice & grains — product page",
+    "kind": "long"
+  },
+  "product.grain.question0": {
+    "value": "How do I request a bulk rice quote?",
+    "label": "Buyer question 1",
+    "group": "Rice & grains — product page",
+    "kind": "long"
+  },
+  "product.grain.answer0": {
+    "value": "Include variety, required grade, broken grain tolerance if relevant, total quantity, bag size, destination and delivery date.",
+    "label": "Buyer answer 1",
+    "group": "Rice & grains — product page",
+    "kind": "long"
+  },
+  "product.grain.question1": {
+    "value": "Can I request different grain varieties?",
+    "label": "Buyer question 2",
+    "group": "Rice & grains — product page",
+    "kind": "long"
+  },
+  "product.grain.answer1": {
+    "value": "Include each required variety and quantity separately. Availability and specifications are reviewed before commercial terms are agreed.",
+    "label": "Buyer answer 2",
+    "group": "Rice & grains — product page",
+    "kind": "long"
+  },
+  "product.spice.name": {
+    "value": "Spices & dry goods",
+    "label": "Category name",
+    "group": "Spices & dry goods — product page",
+    "kind": "short"
+  },
+  "product.spice.title": {
+    "value": "Bulk Spices, Dry Fruits & Dry Goods Enquiries",
+    "label": "Page heading",
+    "group": "Spices & dry goods — product page",
+    "kind": "short"
+  },
+  "product.spice.intro": {
+    "value": "Discuss spices, dry fruits and food ingredient sourcing enquiries.",
+    "label": "Introduction",
+    "group": "Spices & dry goods — product page",
+    "kind": "long"
+  },
+  "product.spice.overview": {
+    "value": "Buyers can discuss whole spices, ground ingredients and dry goods by identifying the ingredient, form, quality requirements and intended food application. For processed ingredients, define any needed moisture, particle size, testing and packaging criteria before comparing offers.",
+    "label": "Overview",
+    "group": "Spices & dry goods — product page",
+    "kind": "long"
+  },
+  "product.spice.seoTitle": {
+    "value": "Bulk Spices, Dry Fruits & Dry Goods Enquiries | AMAANI",
+    "label": "SEO page title",
+    "group": "Spices & dry goods — product page",
+    "kind": "short"
+  },
+  "product.spice.seoDescription": {
+    "value": "Discuss spices, dry fruits and food ingredient sourcing enquiries.",
+    "label": "SEO description",
+    "group": "Spices & dry goods — product page",
+    "kind": "long"
+  },
+  "product.spice.image": {
+    "value": "/images/spices-dry-goods.png",
+    "label": "Product image (existing website assets)",
+    "group": "Spices & dry goods — product page",
+    "kind": "choice",
+    "choices": [
+      "/images/edible-oils.png",
+      "/images/coconut-products.png",
+      "/images/fresh-produce.png",
+      "/images/rice-grains.png",
+      "/images/spices-dry-goods.png",
+      "/images/bulk-trade.png"
+    ]
+  },
+  "product.spice.alt": {
+    "value": "Spices & dry goods — illustrative product photograph",
+    "label": "Image alt text",
+    "group": "Spices & dry goods — product page",
+    "kind": "long"
+  },
+  "product.spice.detail0": {
+    "value": "List the spices, dry fruits or ingredients and whether whole, ground or another form is needed.",
+    "label": "Enquiry requirement 1",
+    "group": "Spices & dry goods — product page",
+    "kind": "long"
+  },
+  "product.spice.detail1": {
+    "value": "Share grade, quality, moisture and any testing or documentation requirements.",
+    "label": "Enquiry requirement 2",
+    "group": "Spices & dry goods — product page",
+    "kind": "long"
+  },
+  "product.spice.detail2": {
+    "value": "Specify quantity, packing size, storage requirements and destination.",
+    "label": "Enquiry requirement 3",
+    "group": "Spices & dry goods — product page",
+    "kind": "long"
+  },
+  "product.spice.question0": {
+    "value": "What should a bulk spice specification include?",
+    "label": "Buyer question 1",
+    "group": "Spices & dry goods — product page",
+    "kind": "long"
+  },
+  "product.spice.answer0": {
+    "value": "Name the spice, whole or ground form, desired grade, any testing requirements, weight and pack format.",
+    "label": "Buyer answer 1",
+    "group": "Spices & dry goods — product page",
+    "kind": "long"
+  },
+  "product.spice.question1": {
+    "value": "Can I enquire about several dry goods together?",
+    "label": "Buyer question 2",
+    "group": "Spices & dry goods — product page",
+    "kind": "long"
+  },
+  "product.spice.answer1": {
+    "value": "List each item separately with its quantity, quality and packaging needs. Combined availability and delivery arrangements must be confirmed.",
+    "label": "Buyer answer 2",
+    "group": "Spices & dry goods — product page",
+    "kind": "long"
+  },
+  "product.cargo.name": {
+    "value": "Bulk trade",
+    "label": "Category name",
+    "group": "Bulk trade — product page",
+    "kind": "short"
+  },
+  "product.cargo.title": {
+    "value": "Bulk Food Commodity Trade & Supply Enquiries",
+    "label": "Page heading",
+    "group": "Bulk trade — product page",
+    "kind": "short"
+  },
+  "product.cargo.intro": {
+    "value": "Discuss bulk food and commodity trade, quantity, packing and destination requirements.",
+    "label": "Introduction",
+    "group": "Bulk trade — product page",
+    "kind": "long"
+  },
+  "product.cargo.overview": {
+    "value": "A bulk commodity requirement starts with a defined product list, commercial quantities and destination. Clarify whether the requirement is one-time or recurring, which packing formats are needed and what documents or delivery arrangements the buyer expects. Quotes depend on confirmed product and commercial details.",
+    "label": "Overview",
+    "group": "Bulk trade — product page",
+    "kind": "long"
+  },
+  "product.cargo.seoTitle": {
+    "value": "Bulk Food Commodity Trade & Supply Enquiries | AMAANI",
+    "label": "SEO page title",
+    "group": "Bulk trade — product page",
+    "kind": "short"
+  },
+  "product.cargo.seoDescription": {
+    "value": "Discuss bulk food and commodity trade, quantity, packing and destination requirements.",
+    "label": "SEO description",
+    "group": "Bulk trade — product page",
+    "kind": "long"
+  },
+  "product.cargo.image": {
+    "value": "/images/bulk-trade.png",
+    "label": "Product image (existing website assets)",
+    "group": "Bulk trade — product page",
+    "kind": "choice",
+    "choices": [
+      "/images/edible-oils.png",
+      "/images/coconut-products.png",
+      "/images/fresh-produce.png",
+      "/images/rice-grains.png",
+      "/images/spices-dry-goods.png",
+      "/images/bulk-trade.png"
+    ]
+  },
+  "product.cargo.alt": {
+    "value": "Bulk trade — illustrative product photograph",
+    "label": "Image alt text",
+    "group": "Bulk trade — product page",
+    "kind": "long"
+  },
+  "product.cargo.detail0": {
+    "value": "Identify the commodities, order volumes and whether the requirement is recurring or one-time.",
+    "label": "Enquiry requirement 1",
+    "group": "Bulk trade — product page",
+    "kind": "long"
+  },
+  "product.cargo.detail1": {
+    "value": "Share packing specifications, destination and preferred delivery arrangements.",
+    "label": "Enquiry requirement 2",
+    "group": "Bulk trade — product page",
+    "kind": "long"
+  },
+  "product.cargo.detail2": {
+    "value": "Discuss pricing, terms, applicable documentation and realistic delivery timelines before proceeding.",
+    "label": "Enquiry requirement 3",
+    "group": "Bulk trade — product page",
+    "kind": "long"
+  },
+  "product.cargo.question0": {
+    "value": "What should a bulk trade RFQ contain?",
+    "label": "Buyer question 1",
+    "group": "Bulk trade — product page",
+    "kind": "long"
+  },
+  "product.cargo.answer0": {
+    "value": "Include each commodity, specification, quantity, packing, destination, requested date and relevant commercial or documentation requirements.",
+    "label": "Buyer answer 1",
+    "group": "Bulk trade — product page",
+    "kind": "long"
+  },
+  "product.cargo.question1": {
+    "value": "Can I discuss recurring purchase requirements?",
+    "label": "Buyer question 2",
+    "group": "Bulk trade — product page",
+    "kind": "long"
+  },
+  "product.cargo.answer1": {
+    "value": "Yes, indicate estimated order frequency and expected quantities. Recurring availability and terms need separate confirmation.",
+    "label": "Buyer answer 2",
+    "group": "Bulk trade — product page",
+    "kind": "long"
+  },
+  "home.card.oil": {
+    "value": "Cooking oil and bulk edible oil requirements.",
+    "label": "Edible oils — card description",
+    "group": "Homepage",
+    "kind": "long"
+  },
+  "home.card.coconut": {
+    "value": "Coconut, copra and coconut-based product enquiries.",
+    "label": "Coconut products — card description",
+    "group": "Homepage",
+    "kind": "long"
+  },
+  "home.card.produce": {
+    "value": "Fruit, vegetable and onion sourcing enquiries.",
+    "label": "Fresh produce — card description",
+    "group": "Homepage",
+    "kind": "long"
+  },
+  "home.card.grain": {
+    "value": "Rice, grains and staple food requirements.",
+    "label": "Rice & grains — card description",
+    "group": "Homepage",
+    "kind": "long"
+  },
+  "home.card.spice": {
+    "value": "Spices, dry fruits and food ingredient enquiries.",
+    "label": "Spices & dry goods — card description",
+    "group": "Homepage",
+    "kind": "long"
+  },
+  "home.card.cargo": {
+    "value": "Discuss quantity, packing and destination needs.",
+    "label": "Bulk trade — card description",
+    "group": "Homepage",
+    "kind": "long"
+  },
+  "home.nav.home": {
+    "value": "Home",
+    "label": "Navigation — Home",
+    "group": "Homepage"
+  },
+  "home.nav.products": {
+    "value": "Products",
+    "label": "Navigation — Products",
+    "group": "Homepage"
+  },
+  "home.nav.process": {
+    "value": "How it works",
+    "label": "Navigation — How it works",
+    "group": "Homepage"
+  },
+  "home.nav.contact": {
+    "value": "Contact",
+    "label": "Navigation — Contact",
+    "group": "Homepage"
+  },
+  "home.filter.All": {
+    "value": "All",
+    "label": "Filter — All",
+    "group": "Homepage"
+  },
+  "home.filter.Food essentials": {
+    "value": "Food essentials",
+    "label": "Filter — Food essentials",
+    "group": "Homepage"
+  },
+  "home.filter.Fresh produce": {
+    "value": "Fresh produce",
+    "label": "Filter — Fresh produce",
+    "group": "Homepage"
+  },
+  "home.filter.Trade enquiries": {
+    "value": "Trade enquiries",
+    "label": "Filter — Trade enquiries",
+    "group": "Homepage"
+  },
+  "home.step.0.title": {
+    "value": "Share your requirements",
+    "label": "Process 1 — title",
+    "group": "Homepage"
+  },
+  "home.step.0.desc": {
+    "value": "Tell us the product, quantity and destination you need.",
+    "label": "Process 1 — description",
+    "group": "Homepage",
+    "kind": "long"
+  },
+  "home.step.1.title": {
+    "value": "Explore sourcing options",
+    "label": "Process 2 — title",
+    "group": "Homepage"
+  },
+  "home.step.1.desc": {
+    "value": "Discuss availability, product specifications and suitable options.",
+    "label": "Process 2 — description",
+    "group": "Homepage",
+    "kind": "long"
+  },
+  "home.step.2.title": {
+    "value": "Agree on trade details",
+    "label": "Process 3 — title",
+    "group": "Homepage"
+  },
+  "home.step.2.desc": {
+    "value": "Review packing, pricing and terms before proceeding.",
+    "label": "Process 3 — description",
+    "group": "Homepage",
+    "kind": "long"
+  },
+  "home.step.3.title": {
+    "value": "Plan your supply",
+    "label": "Process 4 — title",
+    "group": "Homepage"
+  },
+  "home.step.3.desc": {
+    "value": "Coordinate the next steps and discuss delivery arrangements.",
+    "label": "Process 4 — description",
+    "group": "Homepage",
+    "kind": "long"
+  },
+  "home.message.business": {
+    "value": "Hello AMAANI, I have a business enquiry.",
+    "label": "WhatsApp message — business",
+    "group": "Homepage",
+    "kind": "long"
+  },
+  "home.message.quotation": {
+    "value": "Hello AMAANI, I would like a quotation.",
+    "label": "WhatsApp message — quotation",
+    "group": "Homepage",
+    "kind": "long"
+  },
+  "home.message.contact": {
+    "value": "Hello AMAANI, I would like to discuss a supply enquiry.",
+    "label": "WhatsApp message — contact",
+    "group": "Homepage",
+    "kind": "long"
+  },
+  "home.message.product": {
+    "value": "Hello AMAANI, I would like to enquire about {{category}}.",
+    "label": "WhatsApp message — product",
+    "group": "Homepage",
+    "kind": "long"
+  },
+  "home.text1": {
+    "value": "Get in touch",
+    "label": "Get in touch",
+    "group": "Homepage"
+  },
+  "home.text2": {
+    "value": "Food & commodity",
+    "label": "Food & commodity",
+    "group": "Homepage"
+  },
+  "home.text3": {
+    "value": "trading.",
+    "label": "trading.",
+    "group": "Homepage"
+  },
+  "home.text4": {
+    "value": "Good food. Better connections. Discuss bulk food sourcing, supply and your business requirements with AMAANI.",
+    "label": "Good food. Better connections. Discuss bulk food sourcing, supply and your business r",
+    "group": "Homepage"
+  },
+  "home.text5": {
+    "value": "Explore products",
+    "label": "Explore products",
+    "group": "Homepage"
+  },
+  "home.text6": {
+    "value": " Request a quote",
+    "label": "Request a quote",
+    "group": "Homepage"
+  },
+  "home.text7": {
+    "value": "Food essentials ",
+    "label": "Food essentials",
+    "group": "Homepage"
+  },
+  "home.text8": {
+    "value": " Bulk enquiries ",
+    "label": "Bulk enquiries",
+    "group": "Homepage"
+  },
+  "home.text9": {
+    "value": " Trade coordination",
+    "label": "Trade coordination",
+    "group": "Homepage"
+  },
+  "home.text10": {
+    "value": "FOOD ESSENTIALS",
+    "label": "FOOD ESSENTIALS",
+    "group": "Homepage"
+  },
+  "home.text11": {
+    "value": "SOURCING ENQUIRIES",
+    "label": "SOURCING ENQUIRIES",
+    "group": "Homepage"
+  },
+  "home.text12": {
+    "value": "BUSINESS SUPPLY",
+    "label": "BUSINESS SUPPLY",
+    "group": "Homepage"
+  },
+  "home.text13": {
+    "value": "TRADE CONNECTIONS",
+    "label": "TRADE CONNECTIONS",
+    "group": "Homepage"
+  },
+  "home.text14": {
+    "value": "Everyday essentials.",
+    "label": "Everyday essentials.",
+    "group": "Homepage"
+  },
+  "home.text15": {
+    "value": "Business possibilities.",
+    "label": "Business possibilities.",
+    "group": "Homepage"
+  },
+  "home.text16": {
+    "value": "Explore enquiry categories. Photos are representative; availability, specifications and pricing are confirmed on request.",
+    "label": "Explore enquiry categories. Photos are representative; availability, specifications a",
+    "group": "Homepage"
+  },
+  "home.text17": {
+    "value": "Enquire now",
+    "label": "Enquire now",
+    "group": "Homepage"
+  },
+  "home.text18": {
+    "value": "From enquiry",
+    "label": "From enquiry",
+    "group": "Homepage"
+  },
+  "home.text19": {
+    "value": "to ",
+    "label": "to",
+    "group": "Homepage"
+  },
+  "home.text20": {
+    "value": "supply planning.",
+    "label": "supply planning.",
+    "group": "Homepage"
+  },
+  "home.text21": {
+    "value": "A clear, step-by-step approach to discussing your food and commodity requirements.",
+    "label": "A clear, step-by-step approach to discussing your food and commodity requirements.",
+    "group": "Homepage"
+  },
+  "home.text22": {
+    "value": "Let's talk",
+    "label": "Let's talk",
+    "group": "Homepage"
+  },
+  "home.text23": {
+    "value": "business.",
+    "label": "business.",
+    "group": "Homepage"
+  },
+  "home.text24": {
+    "value": "Tell us what you are looking for. Contact AMAANI to discuss your food and commodity requirements.",
+    "label": "Tell us what you are looking for. Contact AMAANI to discuss your food and commodity r",
+    "group": "Homepage"
+  },
+  "home.text25": {
+    "value": " WhatsApp us",
+    "label": "WhatsApp us",
+    "group": "Homepage"
+  },
+  "home.text26": {
+    "value": "Food & commodity trading enquiries.",
+    "label": "Food & commodity trading enquiries.",
+    "group": "Homepage"
+  },
+  "home.text27": {
+    "value": "© AMAANI. All rights reserved.",
+    "label": "© AMAANI. All rights reserved.",
+    "group": "Homepage"
+  },
+  "home.text28": {
+    "value": "Product catalogue",
+    "label": "Product catalogue",
+    "group": "Homepage"
+  },
+  "home.text29": {
+    "value": "Sourcing guide",
+    "label": "Sourcing guide",
+    "group": "Homepage"
+  },
+  "home.text30": {
+    "value": "Contact",
+    "label": "Contact",
+    "group": "Homepage"
+  },
+  "home.text31": {
+    "value": "Image credits",
+    "label": "Image credits",
+    "group": "Homepage"
+  },
+  "productShared.text1": {
+    "value": "All products",
+    "label": "All products",
+    "group": "Product pages — shared labels"
+  },
+  "productShared.text2": {
+    "value": "Home",
+    "label": "Home",
+    "group": "Product pages — shared labels"
+  },
+  "productShared.text3": {
+    "value": "Products",
+    "label": "Products",
+    "group": "Product pages — shared labels"
+  },
+  "productShared.text4": {
+    "value": "What to include in your enquiry",
+    "label": "What to include in your enquiry",
+    "group": "Product pages — shared labels"
+  },
+  "productShared.text5": {
+    "value": "Availability, specifications, packing, pricing and delivery arrangements are confirmed through enquiry. Images are illustrative.",
+    "label": "Availability, specifications, packing, pricing and delivery arrangements are confirme",
+    "group": "Product pages — shared labels"
+  },
+  "productShared.text6": {
+    "value": "Request a quote on WhatsApp",
+    "label": "Request a quote on WhatsApp",
+    "group": "Product pages — shared labels"
+  },
+  "productShared.text7": {
+    "value": "Call AMAANI",
+    "label": "Call AMAANI",
+    "group": "Product pages — shared labels"
+  },
+  "productShared.text8": {
+    "value": "Buyer questions",
+    "label": "Buyer questions",
+    "group": "Product pages — shared labels"
+  },
+  "productShared.text9": {
+    "value": "Read our food sourcing enquiry guide",
+    "label": "Read our food sourcing enquiry guide",
+    "group": "Product pages — shared labels"
+  },
+  "productShared.text10": {
+    "value": "Explore other categories",
+    "label": "Explore other categories",
+    "group": "Product pages — shared labels"
+  },
+  "productShared.text11": {
+    "value": "Image credits",
+    "label": "Image credits",
+    "group": "Product pages — shared labels"
+  },
+  "catalogue.title": {
+    "value": "Food & Commodity Categories",
+    "label": "Page heading",
+    "group": "Product catalogue"
+  },
+  "catalogue.intro": {
+    "value": "Explore six food and commodity enquiry categories and prepare your business sourcing requirements.",
+    "label": "Page introduction",
+    "group": "Product catalogue",
+    "kind": "long"
+  },
+  "catalogue.seoTitle": {
+    "value": "Food & Commodity Categories | AMAANI",
+    "label": "SEO page title",
+    "group": "Product catalogue"
+  },
+  "catalogue.seoDescription": {
+    "value": "Explore six food and commodity enquiry categories and prepare your business sourcing requirements.",
+    "label": "SEO meta description",
+    "group": "Product catalogue",
+    "kind": "long"
+  },
+  "sourcing.title": {
+    "value": "How to prepare a bulk food sourcing enquiry",
+    "label": "Page heading",
+    "group": "Food sourcing guide"
+  },
+  "sourcing.intro": {
+    "value": "A practical guide for business buyers preparing food commodity specifications, packing, quantities and delivery requirements.",
+    "label": "Page introduction",
+    "group": "Food sourcing guide",
+    "kind": "long"
+  },
+  "sourcing.seoTitle": {
+    "value": "How to prepare a bulk food sourcing enquiry | AMAANI",
+    "label": "SEO page title",
+    "group": "Food sourcing guide"
+  },
+  "sourcing.seoDescription": {
+    "value": "A practical guide for business buyers preparing food commodity specifications, packing, quantities and delivery requirements.",
+    "label": "SEO meta description",
+    "group": "Food sourcing guide",
+    "kind": "long"
+  },
+  "sourcing.text1": {
+    "value": "Prepare a comparable request for quotation",
+    "label": "Prepare a comparable request for quotation",
+    "group": "Food sourcing guide"
+  },
+  "sourcing.text2": {
+    "value": "Identify the product.",
+    "label": "Identify the product.",
+    "group": "Food sourcing guide"
+  },
+  "sourcing.text3": {
+    "value": " List each commodity, variety or ingredient separately. Include intended use and required quality specifications.",
+    "label": "List each commodity, variety or ingredient separately. Include intended use and requi",
+    "group": "Food sourcing guide"
+  },
+  "sourcing.text4": {
+    "value": "Define order quantity.",
+    "label": "Define order quantity.",
+    "group": "Food sourcing guide"
+  },
+  "sourcing.text5": {
+    "value": " Specify the unit, total volume and whether the purchase is one-time or recurring.",
+    "label": "Specify the unit, total volume and whether the purchase is one-time or recurring.",
+    "group": "Food sourcing guide"
+  },
+  "sourcing.text6": {
+    "value": "Specify packing.",
+    "label": "Specify packing.",
+    "group": "Food sourcing guide"
+  },
+  "sourcing.text7": {
+    "value": " Indicate desired pack size, material, labelling and handling requirements.",
+    "label": "Indicate desired pack size, material, labelling and handling requirements.",
+    "group": "Food sourcing guide"
+  },
+  "sourcing.text8": {
+    "value": "Set destination and date.",
+    "label": "Set destination and date.",
+    "group": "Food sourcing guide"
+  },
+  "sourcing.text9": {
+    "value": " Share the destination and requested delivery window; distinguish mandatory requirements from preferences.",
+    "label": "Share the destination and requested delivery window; distinguish mandatory requiremen",
+    "group": "Food sourcing guide"
+  },
+  "sourcing.text10": {
+    "value": "Discuss commercial terms.",
+    "label": "Discuss commercial terms.",
+    "group": "Food sourcing guide"
+  },
+  "sourcing.text11": {
+    "value": " Request clarification of price basis, included services, documentation and payment terms before agreeing an order.",
+    "label": "Request clarification of price basis, included services, documentation and payment te",
+    "group": "Food sourcing guide"
+  },
+  "sourcing.text12": {
+    "value": "Compare quotations on the same basis",
+    "label": "Compare quotations on the same basis",
+    "group": "Food sourcing guide"
+  },
+  "sourcing.text13": {
+    "value": "Compare offers using matching product specifications, units and packing. A lower price may not represent the same quality or delivery arrangement. Verify the agreed details and any required documents before committing.",
+    "label": "Compare offers using matching product specifications, units and packing. A lower pric",
+    "group": "Food sourcing guide"
+  },
+  "sourcing.text14": {
+    "value": "Start with your product category",
+    "label": "Start with your product category",
+    "group": "Food sourcing guide"
+  },
+  "sourcing.text15": {
+    "value": "Browse the food and commodity categories",
+    "label": "Browse the food and commodity categories",
+    "group": "Food sourcing guide"
+  },
+  "sourcing.text16": {
+    "value": " to find category-specific enquiry guidance. AMAANI discusses requirements; availability, price and delivery feasibility are subject to confirmation.",
+    "label": "to find category-specific enquiry guidance. AMAANI discusses requirements; availabili",
+    "group": "Food sourcing guide"
+  },
+  "sourcing.text17": {
+    "value": "Prepare a WhatsApp enquiry",
+    "label": "Prepare a WhatsApp enquiry",
+    "group": "Food sourcing guide"
+  },
+  "contact.title": {
+    "value": "Contact AMAANI",
+    "label": "Page heading",
+    "group": "Contact page"
+  },
+  "contact.intro": {
+    "value": "Discuss food commodity sourcing, bulk purchase requirements and quotation enquiries with AMAANI by phone or WhatsApp.",
+    "label": "Page introduction",
+    "group": "Contact page",
+    "kind": "long"
+  },
+  "contact.seoTitle": {
+    "value": "Contact AMAANI | Food Commodity Enquiries",
+    "label": "SEO page title",
+    "group": "Contact page"
+  },
+  "contact.seoDescription": {
+    "value": "Discuss food commodity sourcing, bulk purchase requirements and quotation enquiries with AMAANI by phone or WhatsApp.",
+    "label": "SEO meta description",
+    "group": "Contact page",
+    "kind": "long"
+  },
+  "contact.text1": {
+    "value": "Business enquiries",
+    "label": "Business enquiries",
+    "group": "Contact page"
+  },
+  "contact.text2": {
+    "value": "Phone and WhatsApp: ",
+    "label": "Phone and WhatsApp:",
+    "group": "Contact page"
+  },
+  "contact.text3": {
+    "value": "Include your product, specification, quantity, packing preference and destination. If you have a required delivery date or documentation needs, mention those as well. Commercial details are confirmed through discussion.",
+    "label": "Include your product, specification, quantity, packing preference and destination. If",
+    "group": "Contact page"
+  },
+  "contact.text4": {
+    "value": "Request a quote on WhatsApp",
+    "label": "Request a quote on WhatsApp",
+    "group": "Contact page"
+  },
+  "contact.text5": {
+    "value": "Call AMAANI",
+    "label": "Call AMAANI",
+    "group": "Contact page"
+  },
+  "contact.text6": {
+    "value": "Find the right product category",
+    "label": "Find the right product category",
+    "group": "Contact page"
+  },
+  "contact.text7": {
+    "value": "Explore product categories",
+    "label": "Explore product categories",
+    "group": "Contact page"
+  },
+  "contact.text8": {
+    "value": " or ",
+    "label": "or",
+    "group": "Contact page"
+  },
+  "contact.text9": {
+    "value": "prepare your sourcing enquiry",
+    "label": "prepare your sourcing enquiry",
+    "group": "Contact page"
+  },
+  "shared.text1": {
+    "value": "Products",
+    "label": "Products",
+    "group": "Shared page navigation"
+  },
+  "shared.text2": {
+    "value": "Home",
+    "label": "Home",
+    "group": "Shared page navigation"
+  },
+  "shared.text3": {
+    "value": "Sourcing guide",
+    "label": "Sourcing guide",
+    "group": "Shared page navigation"
+  },
+  "shared.text4": {
+    "value": "Contact",
+    "label": "Contact",
+    "group": "Shared page navigation"
+  },
+  "credits.back": {
+    "value": "Back to AMAANI",
+    "label": "Back link",
+    "group": "Image credits"
+  },
+  "credits.heading": {
+    "value": "Image credits",
+    "label": "Heading",
+    "group": "Image credits"
+  }
+}

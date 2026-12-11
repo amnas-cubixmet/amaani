@@ -7,8 +7,9 @@ import productImages from './trading-product-images.json';
 import optimizedImages from './trading-optimized-images.json';
 import Link from 'next/link';
 import seoCategories from './seo-categories.json';
-const wa=(text:string)=>'https://wa.me/919526888999?text='+encodeURIComponent(text);
-const products=[
+import {type SiteValues,siteCategories,phoneLink,waLink,selectedImage} from './site-content';
+
+const baseProducts=[
  {id:'oil',name:'Edible oils',group:'Food essentials',desc:'Cooking oil and bulk edible oil requirements.',color:'#f1dba7'},
  {id:'coconut',name:'Coconut products',group:'Food essentials',desc:'Coconut, copra and coconut-based product enquiries.',color:'#e7d7c3'},
  {id:'produce',name:'Fresh produce',group:'Fresh produce',desc:'Fruit, vegetable and onion sourcing enquiries.',color:'#dbe5cf'},
@@ -28,15 +29,16 @@ const optimizedPaths:Partial<Record<PhotoKey,string>>=optimizedImages;
 function MediaLoader({small=false}:{small?:boolean}){
  return <div className={'th-media-loader'+(small?' th-media-loader-small':'')} aria-hidden="true"><div className="th-media-loader-mark"><Mark/></div>{!small&&<span>AMAANI</span>}</div>;
 }
-function Photo({kind,hero=false,decorative=false}:{kind:PhotoKey;hero?:boolean;decorative?:boolean}){
+function Photo({kind,hero=false,decorative=false,override,alt}:{kind:PhotoKey;hero?:boolean;decorative?:boolean;override?:string;alt?:string}){
  const frame=useRef<HTMLDivElement>(null);
  const [attempt,setAttempt]=useState(0);
  const [loadedKey,setLoadedKey]=useState('');
  const [near,setNear]=useState(hero);
  const [expired,setExpired]=useState(false);
  const photo=photos[kind];
- const preferred=!hero&&!decorative?productPaths[kind]:undefined;
- const compressed=preferred?optimizedPaths[kind]:undefined;
+ const preferred=override&&override!=='default'?override:!hero&&!decorative?productPaths[kind]:undefined;
+ const selectedKey=(Object.keys(productPaths) as PhotoKey[]).find(key=>productPaths[key]===preferred);
+ const compressed=selectedKey?optimizedPaths[selectedKey]:undefined;
  const cached=cache[kind];
  const candidates=[
   ...(compressed?[
@@ -64,10 +66,10 @@ function Photo({kind,hero=false,decorative=false}:{kind:PhotoKey;hero?:boolean;d
   return()=>window.clearTimeout(timer);
  },[near,expired,ready]);
  const sizes=hero?'(max-width: 680px) calc(100vw - 32px), (max-width: 900px) 48vw, (max-width: 1300px) 49vw, 640px':decorative?'(max-width: 680px) calc(100vw - 80px), (max-width: 1300px) 42vw, 520px':'(max-width: 350px) calc(50vw - 16px), (max-width: 680px) calc(50vw - 22px), (max-width: 900px) calc(33.33vw - 22px), (max-width: 1304px) calc(33.33vw - 34px), 402px';
- const productAlt=products.find(p=>p.id===kind)?.name||photo.alt;
+ const productAlt=alt||baseProducts.find(p=>p.id===kind)?.name||photo.alt;
  const [width,height]=selected?.product?[960,640]:dimensions[kind];
  return <div ref={frame} className="th-media-slot" aria-busy={!!selected&&!ready&&!expired}>
-  {selected?<><Image key={imageKey} className={'th-photo'+(hero?' th-photo-hero':'')+(ready?' th-photo-ready':'')} src={selected.src} alt={decorative?'':selected.product?productAlt+' — illustrative product image':photo.alt} width={width} height={height} sizes={sizes} quality={75} loading={hero?'eager':'lazy'} fetchPriority={hero?'high':'auto'} decoding="async" unoptimized={!selected.optimized} onLoad={()=>setLoadedKey(imageKey)} onError={()=>setAttempt(n=>n===attempt?n+1:n)}/>{!ready&&!expired&&<MediaLoader/>}</>:<div className="th-photo-fallback" role={decorative?undefined:'img'} aria-label={decorative?undefined:productAlt}><Mark/>{!decorative&&<span>{productAlt}</span>}</div>}
+  {selected?<><Image key={imageKey} className={'th-photo'+(hero?' th-photo-hero':'')+(ready?' th-photo-ready':'')} src={selected.src} alt={decorative?'':selected.product?(alt||productAlt+' — illustrative product image'):photo.alt} width={width} height={height} sizes={sizes} quality={75} loading={hero?'eager':'lazy'} fetchPriority={hero?'high':'auto'} decoding="async" unoptimized={!selected.optimized} onLoad={()=>setLoadedKey(imageKey)} onError={()=>setAttempt(n=>n===attempt?n+1:n)}/>{!ready&&!expired&&<MediaLoader/>}</>:<div className="th-photo-fallback" role={decorative?undefined:'img'} aria-label={decorative?undefined:productAlt}><Mark/>{!decorative&&<span>{productAlt}</span>}</div>}
  </div>;
 }
 function MenuIcon({open}:{open:boolean}){return <svg className={'th-menu-icon'+(open?' is-open':'')} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path className="th-menu-line th-menu-line-top" d="M4 8h16"/><path className="th-menu-line th-menu-line-bottom" d="M4 16h16"/></svg>}
@@ -112,7 +114,7 @@ function HeroVideo(){
  {!ready&&!failed&&!timedOut&&<div className="th-video-status"><MediaLoader small/></div>}
  </>;
 }
-function HeroMedia({videoAvailable}:{videoAvailable:boolean}){
+function HeroMedia({videoAvailable,poster}:{videoAvailable:boolean;poster:string}){
  const [allowMotion,setAllowMotion]=useState(false);
  useEffect(()=>{
   if(!videoAvailable)return;
@@ -123,11 +125,15 @@ function HeroMedia({videoAvailable}:{videoAvailable:boolean}){
   return()=>preference.removeEventListener('change',syncPreference);
  },[videoAvailable]);
  return <div className="th-hero-photo-frame">
-  <Photo kind="hero" hero/>
+  <Photo kind="hero" hero override={poster}/>
   {videoAvailable&&allowMotion&&<HeroVideo/>}
  </div>;
 }
-export default function TradingHome({heroVideoAvailable=false}:{heroVideoAvailable?:boolean}){
+export default function TradingHome({heroVideoAvailable=false,content}:{heroVideoAvailable?:boolean;content:SiteValues}){
+ const t=(key:string)=>content[key];
+ const wa=(message:string)=>waLink(content,message);
+ const categories=siteCategories(content);
+ const products=baseProducts.map(p=>({...p,name:categories.find(c=>c.key===p.id)!.name,desc:t('home.card.'+p.id)}));
  const [filter,F]=useState<typeof groups[number]>('All'),[menu,M]=useState(false);
  const [active,setActive]=useState<NavId>('home');
  const root=useRef<HTMLDivElement>(null);
@@ -193,14 +199,14 @@ export default function TradingHome({heroVideoAvailable=false}:{heroVideoAvailab
   update();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);
   return()=>{if(frame)cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule)};
  },[filter]);
- return <div ref={root} className="th-home"><header ref={header} className="th-header"><div className="th-wrap th-nav-inner"><Brand/><button ref={menuButton} type="button" className="th-menu" aria-expanded={menu} aria-controls="th-nav" aria-label={menu?'Close menu':'Open menu'} onClick={()=>M(v=>!v)}><MenuIcon open={menu}/></button><nav id="th-nav" className={'th-nav'+(menu?' open':'')} aria-label="Main navigation">{navItems.map(item=><a key={item.id} href={'#'+item.id} aria-current={active===item.id?'location':undefined} onClick={()=>{setActive(item.id);M(false)}}><span>{item.label}</span></a>)}</nav><a className="th-btn th-primary th-header-cta" href={wa('Hello AMAANI, I have a business enquiry.')} target="_blank" rel="noopener noreferrer">Get in touch</a></div></header>
+ return <div ref={root} className="th-home"><header ref={header} className="th-header"><div className="th-wrap th-nav-inner"><Brand/><button ref={menuButton} type="button" className="th-menu" aria-expanded={menu} aria-controls="th-nav" aria-label={menu?'Close menu':'Open menu'} onClick={()=>M(v=>!v)}><MenuIcon open={menu}/></button><nav id="th-nav" className={'th-nav'+(menu?' open':'')} aria-label="Main navigation">{navItems.map(item=><a key={item.id} href={'#'+item.id} aria-current={active===item.id?'location':undefined} onClick={()=>{setActive(item.id);M(false)}}><span>{t('home.nav.'+item.id)}</span></a>)}</nav><a className="th-btn th-primary th-header-cta" href={wa(t('home.message.business'))} target="_blank" rel="noopener noreferrer">{t("home.text1")}</a></div></header>
  {menu&&<div className="th-menu-shade" aria-hidden="true" onClick={()=>M(false)}/>}
  <main id="home" className="th-main">
- <section className="th-wrap th-hero"><div className="th-hero-copy" data-reveal><h1>Food &amp; commodity<br/><em>trading.</em></h1><p>Good food. Better connections. Discuss bulk food sourcing, supply and your business requirements with AMAANI.</p><div className="th-actions"><a className="th-btn th-primary" href="#products">Explore products</a><a className="th-btn th-outline" href={wa('Hello AMAANI, I would like a quotation.')} target="_blank" rel="noopener noreferrer"><Chat/> Request a quote</a></div><div className="th-note">Food essentials <i/> Bulk enquiries <i/> Trade coordination</div></div><div className="th-hero-art" data-reveal><HeroMedia videoAvailable={heroVideoAvailable}/></div></section>
- <div className="th-ribbon"><div className="th-wrap" data-reveal><span>FOOD ESSENTIALS</span><i>✳</i><span>SOURCING ENQUIRIES</span><i>✳</i><span>BUSINESS SUPPLY</span><i>✳</i><span>TRADE CONNECTIONS</span></div></div>
- <section id="products" className="th-wrap th-section"><div className="th-section-head" data-reveal><div><h2>Everyday essentials.<br/><em>Business possibilities.</em></h2></div><p>Explore enquiry categories. Photos are representative; availability, specifications and pricing are confirmed on request.</p></div><div className="th-filters" data-reveal aria-label="Product categories">{groups.map(g=><button type="button" key={g} aria-pressed={filter===g} onClick={()=>F(g)}>{g}</button>)}</div><div className="th-grid" aria-live="polite">{products.filter(c=>filter==='All'||c.group===filter).map(c=><article className="th-card" key={c.id} data-reveal><div className="th-card-art" style={{background:c.color}}><Photo kind={c.id}/></div><div className="th-card-copy"><h3><Link href={'/products/'+seoCategories.find(item=>item.key===c.id)!.slug}>{c.name}</Link></h3><p>{c.desc}</p><a href={wa('Hello AMAANI, I would like to enquire about '+c.name+'.')} target="_blank" rel="noopener noreferrer">Enquire now</a></div></article>)}</div></section>
- <section id="process" className="th-process"><div className="th-wrap th-section"><div className="th-section-head" data-reveal><div><h2>From enquiry<br/>to <em>supply planning.</em></h2></div><p>A clear, step-by-step approach to discussing your food and commodity requirements.</p></div><ol className="th-steps">{([{title:'Share your requirements',desc:'Tell us the product, quantity and destination you need.'},{title:'Explore sourcing options',desc:'Discuss availability, product specifications and suitable options.'},{title:'Agree on trade details',desc:'Review packing, pricing and terms before proceeding.'},{title:'Plan your supply',desc:'Coordinate the next steps and discuss delivery arrangements.'}] as const).map((s,i)=><li key={s.title} data-process-reveal><article><div className="th-process-visual"><ProcessIcon step={i}/><span className="th-process-index" aria-hidden="true">{String(i+1).padStart(2,'0')}</span></div><h3>{s.title}</h3><p>{s.desc}</p></article></li>)}</ol></div></section>
+ <section className="th-wrap th-hero"><div className="th-hero-copy" data-reveal><h1>{t("home.text2")}<br/><em>{t("home.text3")}</em></h1><p>{t("home.text4")}</p><div className="th-actions"><a className="th-btn th-primary" href="#products">{t("home.text5")}</a><a className="th-btn th-outline" href={wa(t('home.message.quotation'))} target="_blank" rel="noopener noreferrer"><Chat/>{t("home.text6")}</a></div><div className="th-note">{t("home.text7")}<i/>{t("home.text8")}<i/>{t("home.text9")}</div></div><div className="th-hero-art" data-reveal><HeroMedia videoAvailable={heroVideoAvailable&&t('global.video')==='on'} poster={t('global.heroPoster')}/></div></section>
+ <div className="th-ribbon"><div className="th-wrap" data-reveal><span>{t("home.text10")}</span><i>✳</i><span>{t("home.text11")}</span><i>✳</i><span>{t("home.text12")}</span><i>✳</i><span>{t("home.text13")}</span></div></div>
+ <section id="products" className="th-wrap th-section"><div className="th-section-head" data-reveal><div><h2>{t("home.text14")}<br/><em>{t("home.text15")}</em></h2></div><p>{t("home.text16")}</p></div><div className="th-filters" data-reveal aria-label="Product categories">{groups.map(g=><button type="button" key={g} aria-pressed={filter===g} onClick={()=>F(g)}>{t('home.filter.'+g)}</button>)}</div><div className="th-grid" aria-live="polite">{products.filter(c=>filter==='All'||c.group===filter).map(c=><article className="th-card" key={c.id} data-reveal><div className="th-card-art" style={{background:c.color}}><Photo kind={c.id} override={selectedImage(content,c.id)} alt={t('product.'+c.id+'.alt')}/></div><div className="th-card-copy"><h3><Link href={'/products/'+seoCategories.find(item=>item.key===c.id)!.slug}>{c.name}</Link></h3><p>{c.desc}</p><a href={wa(t('home.message.product').replaceAll('{{category}}',c.name))} target="_blank" rel="noopener noreferrer">{t("home.text17")}</a></div></article>)}</div></section>
+ <section id="process" className="th-process"><div className="th-wrap th-section"><div className="th-section-head" data-reveal><div><h2>{t("home.text18")}<br/>{t("home.text19")}<em>{t("home.text20")}</em></h2></div><p>{t("home.text21")}</p></div><ol className="th-steps">{([{title:t('home.step.0.title'),desc:t('home.step.0.desc')},{title:t('home.step.1.title'),desc:t('home.step.1.desc')},{title:t('home.step.2.title'),desc:t('home.step.2.desc')},{title:t('home.step.3.title'),desc:t('home.step.3.desc')}] as const).map((s,i)=><li key={s.title} data-process-reveal><article><div className="th-process-visual"><ProcessIcon step={i}/><span className="th-process-index" aria-hidden="true">{String(i+1).padStart(2,'0')}</span></div><h3>{s.title}</h3><p>{s.desc}</p></article></li>)}</ol></div></section>
  
- <section id="contact" className="th-wrap th-section"><div className="th-contact" data-reveal><div><h2>Let's talk<br/><em>business.</em></h2><p>Tell us what you are looking for. Contact AMAANI to discuss your food and commodity requirements.</p><div className="th-actions"><a className="th-btn th-white" href={wa('Hello AMAANI, I would like to discuss a supply enquiry.')} target="_blank" rel="noopener noreferrer"><Chat/> WhatsApp us</a><a className="th-btn th-light" href="tel:+919526888999">Call +91 95268 88999</a></div></div><div className="th-contact-art" aria-hidden="true"><Photo kind="cargo" decorative/></div></div></section>
- </main><footer className="th-footer"><div className="th-wrap"><Brand/><p>Food & commodity trading enquiries.</p><a href="tel:+919526888999">+91 95268 88999</a><small>© AMAANI. All rights reserved.</small><Link href="/products">Product catalogue</Link><Link href="/food-sourcing">Sourcing guide</Link><Link href="/contact">Contact</Link><a className="th-credit-link" href="/image-credits">Image credits</a></div></footer><a className="th-float" href={wa('Hello AMAANI, I have a business enquiry.')} target="_blank" rel="noopener noreferrer" aria-label="Contact AMAANI on WhatsApp"><Chat/></a></div>
+ <section id="contact" className="th-wrap th-section"><div className="th-contact" data-reveal><div><h2>{t("home.text22")}<br/><em>{t("home.text23")}</em></h2><p>{t("home.text24")}</p><div className="th-actions"><a className="th-btn th-white" href={wa(t('home.message.contact'))} target="_blank" rel="noopener noreferrer"><Chat/>{t("home.text25")}</a><a className="th-btn th-light" href={phoneLink(content)}>Call {t("global.phone")}</a></div></div><div className="th-contact-art" aria-hidden="true"><Photo kind="cargo" decorative override={t("global.contactImage")}/></div></div></section>
+ </main><footer className="th-footer"><div className="th-wrap"><Brand/><p>{t("home.text26")}</p><a href={phoneLink(content)}>{t("global.phone")}</a><small>{t("home.text27")}</small><Link href="/products">{t("home.text28")}</Link><Link href="/food-sourcing">{t("home.text29")}</Link><Link href="/contact">{t("home.text30")}</Link><a className="th-credit-link" href="/image-credits">{t("home.text31")}</a></div></footer><a className="th-float" href={wa(t('home.message.business'))} target="_blank" rel="noopener noreferrer" aria-label="Contact AMAANI on WhatsApp"><Chat/></a></div>
 }

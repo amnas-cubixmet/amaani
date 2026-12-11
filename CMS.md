@@ -1,0 +1,7 @@
+# Website Content editor
+
+Open /admin/content from the existing administrator account. Existing public website copy is loaded as default content, including homepage sections, six products, product directory, sourcing guide, contact, shared labels and page SEO. Select existing images, change the hero video visibility, phone and quotation messages. Product slugs, authentication, design, original media, technical accessibility labels and legal image attribution remain fixed. New media uploads and arbitrary page creation are not included.
+
+MongoDB collection: website_content. Single versioned document, created only on first save. GET and PUT require admin session; PUT requires same-origin request, a complete allowlisted field map and matching revision. Concurrent changes return 409. React renders plain text, not HTML. Public reads use a 60-second tagged server cache, expired on save; default content is used if MongoDB is unavailable. Public pages and metadata read the same saved content. Preview indexing protections remain.
+
+Test: existing admin login, staff denied, default content prefilled, edit and publish a field, check home/product/metadata, reset defaults and publish, verify conflicting save rejected. No new environment variables required beyond existing MongoDB/auth configuration.
