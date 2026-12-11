@@ -46,9 +46,30 @@ const navItems=[{id:'home',label:'Home'},{id:'products',label:'Products'},{id:'p
 type NavId=typeof navItems[number]['id'];
 function Brand(){return <a href="#home" className="th-brand" aria-label="AMAANI home"><Mark/><span>AMAANI</span></a>}
 function HeroMedia({videoAvailable}:{videoAvailable:boolean}){
+ const videoRef=useRef<HTMLVideoElement>(null);
  const [ready,setReady]=useState(false),[failed,setFailed]=useState(false);
+ useEffect(()=>{
+  const video=videoRef.current;
+  if(!videoAvailable||failed||!video)return;
+  video.defaultMuted=true;
+  video.muted=true;
+  video.playsInline=true;
+  video.loop=true;
+  video.setAttribute('muted','');
+  video.setAttribute('playsinline','');
+  video.setAttribute('webkit-playsinline','');
+  const play=()=>{if(document.visibilityState!=='hidden'&&video.paused){void video.play().catch(()=>{/* Browser policy: keep photo until playback is permitted. */})}};
+  const observer=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))play()},{threshold:.05}):null;
+  observer?.observe(video);
+  video.addEventListener('canplay',play);
+  window.addEventListener('pageshow',play);
+  document.addEventListener('visibilitychange',play);
+  document.addEventListener('pointerdown',play,{passive:true});
+  play();
+  return()=>{observer?.disconnect();video.removeEventListener('canplay',play);window.removeEventListener('pageshow',play);document.removeEventListener('visibilitychange',play);document.removeEventListener('pointerdown',play)};
+ },[videoAvailable,failed]);
  return <div className="th-hero-photo-frame"><Photo kind="hero" hero/>
- {videoAvailable&&!failed&&<video className={'th-hero-video'+(ready?' is-ready':'')} src="/amaani-hero.mp4" autoPlay muted loop playsInline preload="auto" aria-hidden="true" onPlaying={()=>setReady(true)} onError={()=>setFailed(true)}/>}
+ {videoAvailable&&!failed&&<video ref={videoRef} className={'th-hero-video'+(ready?' is-ready':'')} src="/amaani-hero.mp4" autoPlay muted loop playsInline preload="auto" disablePictureInPicture aria-hidden="true" onPlaying={()=>setReady(true)} onError={()=>setFailed(true)}/>}
  </div>;
 }
 export default function TradingHome({heroVideoAvailable=false}:{heroVideoAvailable?:boolean}){
