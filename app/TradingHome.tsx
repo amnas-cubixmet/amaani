@@ -39,7 +39,10 @@ function Photo({kind,hero=false,decorative=false}:{kind:PhotoKey;hero?:boolean;d
  const compressed=preferred?optimizedPaths[kind]:undefined;
  const cached=cache[kind];
  const candidates=[
-  ...(compressed?[{src:compressed,optimized:false,product:true}]:[]),
+  ...(compressed?[
+   {src:compressed,optimized:true,product:true},
+   {src:compressed,optimized:false,product:true},
+  ]:[]),
   ...(preferred?[{src:preferred,optimized:true,product:true},{src:preferred,optimized:false,product:true}]:[]),
   ...(cached?[{src:cached,optimized:true,product:false}]:[]),
   {src:photo.src,optimized:false,product:false}
@@ -60,7 +63,7 @@ function Photo({kind,hero=false,decorative=false}:{kind:PhotoKey;hero?:boolean;d
   const timer=window.setTimeout(()=>setExpired(true),12000);
   return()=>window.clearTimeout(timer);
  },[near,expired,ready]);
- const sizes=hero?'(max-width: 680px) calc(100vw - 32px), (max-width: 900px) 48vw, (max-width: 1300px) 49vw, 640px':decorative?'(max-width: 680px) calc(100vw - 80px), (max-width: 1300px) 42vw, 520px':'(max-width: 680px) 48vw, (max-width: 1300px) 32vw, 400px';
+ const sizes=hero?'(max-width: 680px) calc(100vw - 32px), (max-width: 900px) 48vw, (max-width: 1300px) 49vw, 640px':decorative?'(max-width: 680px) calc(100vw - 80px), (max-width: 1300px) 42vw, 520px':'(max-width: 350px) calc(50vw - 16px), (max-width: 680px) calc(50vw - 22px), (max-width: 900px) calc(33.33vw - 22px), (max-width: 1304px) calc(33.33vw - 34px), 402px';
  const productAlt=products.find(p=>p.id===kind)?.name||photo.alt;
  const [width,height]=selected?.product?[960,640]:dimensions[kind];
  return <div ref={frame} className="th-media-slot" aria-busy={!!selected&&!ready&&!expired}>
