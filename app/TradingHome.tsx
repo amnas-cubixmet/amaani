@@ -76,17 +76,17 @@ function ProcessIcon({step}:{step:number}){
  {step===0?<><rect x="15" y="11" width="31" height="44" rx="4"/><rect x="24" y="7" width="13" height="9" rx="3" fill="#f8f4ef"/><path className="th-icon-check-one" pathLength="1" d="m22 27 3 3 5-6"/><path className="th-icon-check-two" pathLength="1" d="m22 39 3 3 5-6"/><path d="M34 27h6m-6 12h6"/><path d="M49 33h9v15l-4-3h-5" stroke="#b57987"/></>:step===1?<><path d="M9 31h46v22H9zM9 31l7-10h32l7 10M24 31v22m16-22v22M32 21v-9"/><path className="th-icon-leaves" d="M32 21C20 21 18 8 18 8c10 0 14 5 14 13Zm0-3C32 8 42 5 46 5c0 9-6 13-14 13Z" fill="#d3b8a5"/><path d="M15 39h4m10 0h6m10 0h4"/></>:step===2?<><path d="m8 22 24-12 24 12v27L32 60 8 49V22Zm0 0 24 12 24-12M32 34v26M20 16l24 12v12"/><g className="th-icon-confirm"><circle cx="48" cy="46" r="12" fill="#f8f4ef"/><path className="th-icon-confirm-tick" pathLength="1" d="m43 46 4 4 7-8" stroke="#b57987" strokeWidth="2.4"/></g></>:<><path d="M5 53h54"/><g className="th-icon-truck"><path d="M7 19h31v27H7zM38 27h11l9 11v8H38M49 27v12h9"/><circle cx="18" cy="47" r="5" fill="#f8f4ef"/><circle cx="48" cy="47" r="5" fill="#f8f4ef"/><path d="M19 27h12m-12 6h8" stroke="#b57987"/></g><path className="th-icon-speed" d="M3 12h12M7 16h7" stroke="#b57987"/></>}
  </svg>;
 }
-function HeroMedia({videoAvailable}:{videoAvailable:boolean}){
+function HeroVideo(){
  const videoRef=useRef<HTMLVideoElement>(null);
  const [ready,setReady]=useState(false),[failed,setFailed]=useState(false),[timedOut,setTimedOut]=useState(false);
  useEffect(()=>{
-  if(!videoAvailable||ready||failed)return;
+  if(ready||failed)return;
   const timer=window.setTimeout(()=>setTimedOut(true),9000);
   return()=>window.clearTimeout(timer);
- },[videoAvailable,ready,failed]);
+ },[ready,failed]);
  useEffect(()=>{
   const video=videoRef.current;
-  if(!videoAvailable||failed||!video)return;
+  if(failed||!video)return;
   video.defaultMuted=true;
   video.muted=true;
   video.playsInline=true;
@@ -103,10 +103,25 @@ function HeroMedia({videoAvailable}:{videoAvailable:boolean}){
   document.addEventListener('pointerdown',play,{passive:true});
   play();
   return()=>{observer?.disconnect();video.removeEventListener('canplay',play);window.removeEventListener('pageshow',play);document.removeEventListener('visibilitychange',play);document.removeEventListener('pointerdown',play)};
- },[videoAvailable,failed]);
- return <div className="th-hero-photo-frame"><Photo kind="hero" hero/>
- {videoAvailable&&!failed&&<video ref={videoRef} className={'th-hero-video'+(ready?' is-ready':'')} src="/amaani-hero.mp4" autoPlay muted loop playsInline preload="auto" disablePictureInPicture aria-hidden="true" onPlaying={()=>setReady(true)} onError={()=>setFailed(true)}/>}
- {videoAvailable&&!ready&&!failed&&!timedOut&&<div className="th-video-status"><MediaLoader small/></div>}
+ },[failed]);
+ return <>
+ {!failed&&<video ref={videoRef} className={'th-hero-video'+(ready?' is-ready':'')} src="/amaani-hero.mp4" autoPlay muted loop playsInline preload="auto" disablePictureInPicture aria-hidden="true" onPlaying={()=>setReady(true)} onError={()=>setFailed(true)}/>}
+ {!ready&&!failed&&!timedOut&&<div className="th-video-status"><MediaLoader small/></div>}
+ </>;
+}
+function HeroMedia({videoAvailable}:{videoAvailable:boolean}){
+ const [allowMotion,setAllowMotion]=useState(false);
+ useEffect(()=>{
+  if(!videoAvailable)return;
+  const preference=window.matchMedia('(prefers-reduced-motion: no-preference)');
+  const syncPreference=()=>setAllowMotion(preference.matches);
+  syncPreference();
+  preference.addEventListener('change',syncPreference);
+  return()=>preference.removeEventListener('change',syncPreference);
+ },[videoAvailable]);
+ return <div className="th-hero-photo-frame">
+  <Photo kind="hero" hero/>
+  {videoAvailable&&allowMotion&&<HeroVideo/>}
  </div>;
 }
 export default function TradingHome({heroVideoAvailable=false}:{heroVideoAvailable?:boolean}){
