@@ -41,16 +41,9 @@ const navItems=[{id:'home',label:'Home'},{id:'products',label:'Products'},{id:'p
 type NavId=typeof navItems[number]['id'];
 function Brand(){return <a href="#home" className="th-brand" aria-label="AMAANI home"><Mark/><span>AMAANI</span></a>}
 function HeroMedia({videoAvailable}:{videoAvailable:boolean}){
- const video=useRef<HTMLVideoElement>(null);
- const [ready,setReady]=useState(false),[playing,setPlaying]=useState(false),[failed,setFailed]=useState(false);
- const toggle=()=>{
-  const el=video.current;
-  if(!el)return;
-  if(el.paused){void el.play().catch(()=>setPlaying(false))}
-  else el.pause();
- };
+ const [ready,setReady]=useState(false),[failed,setFailed]=useState(false);
  return <div className="th-hero-photo-frame"><Photo kind="hero" hero/>
- {videoAvailable&&!failed&&<><video ref={video} className={'th-hero-video'+(ready?' is-ready':'')} src="/amaani-hero.mp4" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" onPlaying={()=>{setReady(true);setPlaying(true)}} onPause={()=>setPlaying(false)} onError={()=>{setFailed(true);setPlaying(false)}}/><button type="button" className="th-hero-video-toggle" onClick={toggle} aria-label={playing?'Pause hero video':'Play hero video'}><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{playing?<><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></>:<path d="M8 5v14l12-7z"/>}</svg></button></>}
+ {videoAvailable&&!failed&&<video className={'th-hero-video'+(ready?' is-ready':'')} src="/amaani-hero.mp4" autoPlay muted loop playsInline preload="auto" aria-hidden="true" onPlaying={()=>setReady(true)} onError={()=>setFailed(true)}/>}
  </div>;
 }
 export default function TradingHome({heroVideoAvailable=false}:{heroVideoAvailable?:boolean}){
