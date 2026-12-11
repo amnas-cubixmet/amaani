@@ -22,13 +22,18 @@ const dimensions:Record<PhotoKey,[number,number]>={hero:[1280,892],oil:[960,678]
 function Photo({kind,hero=false,decorative=false}:{kind:PhotoKey;hero?:boolean;decorative?:boolean}){
  const [attempt,setAttempt]=useState(0);
  const [loadedKey,setLoadedKey]=useState('');
- const photo=photos[kind],src=cache[kind]||photo.src;
+ const photo=photos[kind];
+ // Only locally cached assets go through Next's server-side optimizer.
+ // Fixed external photo URLs are loaded directly by the browser.
+ const local=cache[kind];
+ const src=attempt===0&&local?local:photo.src;
+ const isLocal=src.startsWith('/trading-photos/');
  const [width,height]=dimensions[kind];
  const sizes=hero?'(max-width: 680px) calc(100vw - 32px), (max-width: 900px) 48vw, (max-width: 1300px) 49vw, 640px':decorative?'(max-width: 680px) calc(100vw - 80px), (max-width: 1300px) 42vw, 520px':'(max-width: 350px) calc(100vw - 24px), (max-width: 680px) 48vw, (max-width: 1300px) 32vw, 400px';
  const imageKey=kind+':'+attempt;
  const className='th-photo'+(hero?' th-photo-hero':'')+(loadedKey===imageKey?' th-photo-ready':'');
  if(attempt>=2)return <div className={'th-photo-fallback'+(hero?' th-photo-hero':'')} role={decorative?undefined:'img'} aria-label={decorative?undefined:photo.alt}>{decorative?'':photo.alt}</div>;
- return <Image key={imageKey} className={className} src={attempt===1?photo.src:src} alt={decorative?'':photo.alt} width={width} height={height} sizes={sizes} quality={75} preload={hero&&attempt===0} loading={hero?undefined:'lazy'} unoptimized={attempt===1} onLoad={()=>setLoadedKey(imageKey)} onError={()=>setAttempt(n=>Math.min(2,n+1))}/>;
+ return <Image key={imageKey} className={className} src={src} alt={decorative?'':photo.alt} width={width} height={height} sizes={sizes} quality={75} preload={hero&&attempt===0} loading={hero?undefined:'lazy'} unoptimized={!isLocal} onLoad={()=>setLoadedKey(imageKey)} onError={()=>setAttempt(n=>n===0&&isLocal?1:2)}/>;
 }
 function Credits(){return <details className="th-photo-credits"><summary>Photography credits</summary><p>Representative photographs from Wikimedia Commons, not AMAANI-owned facilities, inventory or shipments. Images may be resized, compressed and displayed with responsive cropping; original licenses remain applicable.</p><ul>{Object.entries(photos).map(([key,photo])=><li key={key}><a href={photo.source} target="_blank" rel="noopener noreferrer">{photo.alt}</a> — {photo.author}, <a href={photo.license} target="_blank" rel="noopener noreferrer">{photo.licenseLabel}</a></li>)}</ul></details>}
 function MenuIcon({open}:{open:boolean}){return <svg className={'th-menu-icon'+(open?' is-open':'')} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path className="th-menu-line th-menu-line-top" d="M4 8h16"/><path className="th-menu-line th-menu-line-bottom" d="M4 16h16"/></svg>}

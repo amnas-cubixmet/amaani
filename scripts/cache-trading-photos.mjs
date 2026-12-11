@@ -27,7 +27,7 @@ async function save([name,photo]){
   await writeFile(path.join(dest,filename),bytes);
   cache[name]='/trading-photos/'+filename;
   console.log('[photos] cached '+name+' ('+Math.round(bytes.length/1024)+' KB)');
- }catch(error){console.warn('[photos] '+name+': '+(error instanceof Error?error.message:'Download failed')+'; using Next image optimizer fallback')}
+ }catch(error){console.warn('[photos] '+name+': '+(error instanceof Error?error.message:'Download failed')+'; using direct browser image fallback')}
 }
 for(let i=0;i<entries.length;i+=3)await Promise.all(entries.slice(i,i+3).map(save));
 await writeFile(path.join(root,'app/trading-photo-cache.json'),JSON.stringify(cache,null,2)+'\n');

@@ -1,9 +1,9 @@
-import {readFileSync} from 'node:fs';
-const photos=JSON.parse(readFileSync(new URL('./app/trading-photos.json',import.meta.url),'utf8'));
 /** @type {import('next').NextConfig} */
 const nextConfig={
  images:{
-  remotePatterns:Object.values(photos).map(p=>new URL(p.src)),
+  // Homepage photos use local cache or direct browser loading; do not proxy remote hosts.
+  remotePatterns:[],
+  dangerouslyAllowLocalIP:false,
   formats:['image/webp'],
   minimumCacheTTL:86400,
   qualities:[75]
