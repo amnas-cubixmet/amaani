@@ -206,3 +206,17 @@
  .th-home .th-grid .th-card-copy a{font-size:11px}
  .th-home .th-grid>.th-card:nth-child(even){--th-delay:90ms}
 }
+
+/* Compact, self-contained trade process illustrations. No external image requests. */
+.th-home .th-process .th-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
+.th-home .th-steps>li{min-width:0;display:flex;position:relative}
+.th-home .th-steps>li>article{width:100%;display:flex;flex-direction:column;padding:20px;border-radius:15px;background:#f8f4ef;border:1px solid #590b321c;box-shadow:0 5px 18px #590b3206}
+.th-home .th-process-visual{min-height:100px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border-radius:10px;background:#eee2d7;color:#590b32}
+.th-home .th-process-icon{width:64px;height:64px;max-width:64%;flex:none}
+.th-home .th-process-index{align-self:flex-start;font-size:12px;line-height:1.3;font-weight:650;letter-spacing:.08em;color:#875165}
+.th-home .th-steps h3{margin:16px 0 8px;font-size:clamp(16px,1.55vw,21px);font-weight:650;line-height:1.3;letter-spacing:-.025em;overflow-wrap:break-word}
+.th-home .th-steps p{font-size:14px;line-height:1.65;margin:0;overflow-wrap:break-word}
+.th-home .th-steps>li:nth-child(2)>article{--th-delay:90ms}.th-home .th-steps>li:nth-child(3)>article{--th-delay:150ms}.th-home .th-steps>li:nth-child(4)>article{--th-delay:210ms}
+@media(max-width:900px){.th-home .th-process .th-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:680px){.th-home .th-steps>li>article{padding:12px;border-radius:12px}.th-home .th-process-visual{min-height:76px;padding:10px;gap:6px}.th-home .th-process-icon{width:48px;height:48px}.th-home .th-steps h3{font-size:15px;margin:12px 0 6px}.th-home .th-steps p{font-size:12px;line-height:1.55}.th-home .th-process .th-steps{gap:10px}.th-home .th-steps>li:nth-child(odd)>article{--th-delay:0ms}.th-home .th-steps>li:nth-child(even)>article{--th-delay:90ms}}
+@media(max-width:350px){.th-home .th-steps>li>article{padding:9px}.th-home .th-process .th-steps{gap:8px}.th-home .th-steps h3{font-size:14px}}
