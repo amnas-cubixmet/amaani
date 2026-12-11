@@ -12,7 +12,7 @@ try{
  const {default:sharp}=await import('sharp');
  for(const [key,src] of Object.entries(mapping)){
   try{
-   if(!/^\\/images\\/[a-z-]+\\.png$/.test(src))throw Error('Unexpected source path');
+   if(typeof src!=='string'||!src.startsWith('/images/')||!src.endsWith('.png')||!Object.hasOwn(mapping,key)||!/^[a-z]+$/.test(key)||!/^[a-z-]+$/.test(src.slice(8,-4)))throw Error('Unexpected source path');
    const original=await readFile(path.join(root,'public',src.slice(1)));
    const bytes=await sharp(original).rotate().resize({width:960,height:640,fit:'inside',withoutEnlargement:true}).webp({quality:76,effort:4}).toBuffer();
    const hash=createHash('sha256').update(bytes).digest('hex').slice(0,16);
@@ -23,4 +23,4 @@ try{
   }catch(error){console.warn('[media] '+key+': '+error.message+'; original retained')}
  }
 }catch(error){console.warn('[media] Sharp unavailable: '+error.message+'; Next Image fallback retained')}
-await writeFile(path.join(root,'app/trading-optimized-images.json'),JSON.stringify(manifest,null,2)+'\\n');
+await writeFile(path.join(root,'app/trading-optimized-images.json'),JSON.stringify(manifest,null,2)+'\n');
