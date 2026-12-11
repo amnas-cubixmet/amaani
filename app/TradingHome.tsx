@@ -1,0 +1,90 @@
+'use client';
+import {useEffect,useRef,useState} from 'react';
+import Image from 'next/image';
+import photos from './trading-photos.json';
+import cachedPhotos from './trading-photo-cache.json';
+const wa=(text:string)=>'https://wa.me/919526888999?text='+encodeURIComponent(text);
+const products=[
+ {id:'oil',name:'Edible oils',group:'Food essentials',desc:'Cooking oil and bulk edible oil requirements.',color:'#f1dba7'},
+ {id:'coconut',name:'Coconut products',group:'Food essentials',desc:'Coconut, copra and coconut-based product enquiries.',color:'#e7d7c3'},
+ {id:'produce',name:'Fresh produce',group:'Fresh produce',desc:'Fruit, vegetable and onion sourcing enquiries.',color:'#dbe5cf'},
+ {id:'grain',name:'Rice & grains',group:'Food essentials',desc:'Rice, grains and staple food requirements.',color:'#eee2c5'},
+ {id:'spice',name:'Spices & dry goods',group:'Food essentials',desc:'Spices, dry fruits and food ingredient enquiries.',color:'#e9cbc4'},
+ {id:'cargo',name:'Bulk trade',group:'Trade enquiries',desc:'Discuss quantity, packing and destination needs.',color:'#dce0e6'}
+] as const;
+const groups=['All','Food essentials','Fresh produce','Trade enquiries'] as const;
+function Mark(){return <svg width="36" height="36" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 76H47V61H30V28H72V76H86V27Q86 14 72 14H28Q14 14 14 28V62Q14 76 30 76Z" fill="currentColor"/></svg>}
+function Chat(){return <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.174.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.67-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.073.149.199 2.095 3.2 5.076 4.487.709.306 1.262.489 1.694.626.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347M12.05 21.785h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374A9.86 9.86 0 0 1 2.165 11.9c.002-5.45 4.437-9.884 9.889-9.884a9.82 9.82 0 0 1 6.988 2.9 9.82 9.82 0 0 1 2.893 6.99c-.003 5.45-4.438 9.879-9.885 9.879m8.413-18.29A11.82 11.82 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.587 5.945L.057 24l6.305-1.654a11.9 11.9 0 0 0 5.684 1.448h.005c6.554 0 11.89-5.335 11.892-11.892a11.82 11.82 0 0 0-3.48-8.407"/></svg>}
+
+type PhotoKey=keyof typeof photos;
+const cache:Partial<Record<PhotoKey,string>>=cachedPhotos;
+const dimensions:Record<PhotoKey,[number,number]>={hero:[1280,892],oil:[960,678],coconut:[960,720],produce:[960,1280],grain:[960,1263],spice:[960,640],cargo:[960,757]};
+function Photo({kind,hero=false,decorative=false}:{kind:PhotoKey;hero?:boolean;decorative?:boolean}){
+ const [attempt,setAttempt]=useState(0);
+ const [loadedKey,setLoadedKey]=useState('');
+ const photo=photos[kind],src=cache[kind]||photo.src;
+ const [width,height]=dimensions[kind];
+ const sizes=hero?'(max-width: 680px) calc(100vw - 32px), (max-width: 900px) 48vw, (max-width: 1300px) 49vw, 640px':decorative?'(max-width: 680px) calc(100vw - 80px), (max-width: 1300px) 42vw, 520px':'(max-width: 350px) calc(100vw - 24px), (max-width: 680px) 48vw, (max-width: 1300px) 32vw, 400px';
+ const imageKey=kind+':'+attempt;
+ const className='th-photo'+(hero?' th-photo-hero':'')+(loadedKey===imageKey?' th-photo-ready':'');
+ if(attempt>=2)return <div className={'th-photo-fallback'+(hero?' th-photo-hero':'')} role={decorative?undefined:'img'} aria-label={decorative?undefined:photo.alt}>{decorative?'':photo.alt}</div>;
+ return <Image key={imageKey} className={className} src={attempt===1?photo.src:src} alt={decorative?'':photo.alt} width={width} height={height} sizes={sizes} quality={75} preload={hero&&attempt===0} loading={hero?undefined:'lazy'} unoptimized={attempt===1} onLoad={()=>setLoadedKey(imageKey)} onError={()=>setAttempt(n=>Math.min(2,n+1))}/>;
+}
+function Credits(){return <details className="th-photo-credits"><summary>Photography credits</summary><p>Representative photographs from Wikimedia Commons, not AMAANI-owned facilities, inventory or shipments. Images may be resized, compressed and displayed with responsive cropping; original licenses remain applicable.</p><ul>{Object.entries(photos).map(([key,photo])=><li key={key}><a href={photo.source} target="_blank" rel="noopener noreferrer">{photo.alt}</a> — {photo.author}, <a href={photo.license} target="_blank" rel="noopener noreferrer">{photo.licenseLabel}</a></li>)}</ul></details>}
+function MenuIcon({open}:{open:boolean}){return <svg className={'th-menu-icon'+(open?' is-open':'')} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path className="th-menu-line th-menu-line-top" d="M4 8h16"/><path className="th-menu-line th-menu-line-bottom" d="M4 16h16"/></svg>}
+const navItems=[{id:'home',label:'Home'},{id:'products',label:'Products'},{id:'process',label:'How it works'},{id:'contact',label:'Contact'}] as const;
+type NavId=typeof navItems[number]['id'];
+function Brand(){return <a href="#home" className="th-brand" aria-label="AMAANI home"><Mark/><span>AMAANI</span></a>}
+export default function TradingHome(){
+ const [filter,F]=useState<typeof groups[number]>('All'),[menu,M]=useState(false);
+ const [active,setActive]=useState<NavId>('home');
+ const root=useRef<HTMLDivElement>(null);
+ const header=useRef<HTMLElement>(null);
+ const menuButton=useRef<HTMLButtonElement>(null);
+ useEffect(()=>{
+  if(!menu)return;
+  const close=(event:KeyboardEvent)=>{if(event.key==='Escape'){M(false);menuButton.current?.focus()}};
+  const outside=(event:PointerEvent)=>{if(event.target instanceof Node&&!header.current?.contains(event.target))M(false)};
+  const resize=()=>{if(window.matchMedia('(min-width: 681px)').matches)M(false)};
+  window.addEventListener('keydown',close);document.addEventListener('pointerdown',outside);window.addEventListener('resize',resize);
+  return()=>{window.removeEventListener('keydown',close);document.removeEventListener('pointerdown',outside);window.removeEventListener('resize',resize)};
+ },[menu]);
+ useEffect(()=>{
+  let frame=0;
+  const update=()=>{
+   frame=0;
+   const threshold=(header.current?.getBoundingClientRect().height||65)+Math.min(120,window.innerHeight*.15);
+   let current:NavId='home';
+   for(const item of navItems){const section=document.getElementById(item.id);if(section&&section.getBoundingClientRect().top<=threshold)current=item.id}
+   const doc=document.documentElement;
+   if(doc.scrollHeight>window.innerHeight+2&&window.scrollY+window.innerHeight>=doc.scrollHeight-4)current='contact';
+   setActive(current);
+  };
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
+  update();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);window.addEventListener('hashchange',schedule);
+  return()=>{if(frame)cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);window.removeEventListener('hashchange',schedule)};
+ },[]);
+ useEffect(()=>{
+  const container=root.current;
+  if(!container||!('IntersectionObserver' in window))return;
+  const observer=new IntersectionObserver(entries=>{
+   for(const entry of entries){
+    if(!entry.isIntersecting)continue;
+    entry.target.classList.add('th-revealed');
+    observer.unobserve(entry.target);
+   }
+  },{threshold:.06,rootMargin:'0px 0px -12px 0px'});
+  container.querySelectorAll('[data-reveal]:not(.th-revealed)').forEach(el=>observer.observe(el));
+  return()=>observer.disconnect();
+ },[filter]);
+ return <div ref={root} className="th-home"><header ref={header} className="th-header"><div className="th-wrap th-nav-inner"><Brand/><button ref={menuButton} type="button" className="th-menu" aria-expanded={menu} aria-controls="th-nav" aria-label={menu?'Close menu':'Open menu'} onClick={()=>M(v=>!v)}><MenuIcon open={menu}/></button><nav id="th-nav" className={'th-nav'+(menu?' open':'')} aria-label="Main navigation">{navItems.map(item=><a key={item.id} href={'#'+item.id} aria-current={active===item.id?'location':undefined} onClick={()=>{setActive(item.id);M(false)}}><span>{item.label}</span></a>)}</nav><a className="th-btn th-primary th-header-cta" href={wa('Hello AMAANI, I have a business enquiry.')} target="_blank" rel="noopener noreferrer">Get in touch</a></div></header>
+ {menu&&<div className="th-menu-shade" aria-hidden="true" onClick={()=>M(false)}/>}
+ <main id="home" className="th-main">
+ <section className="th-wrap th-hero"><div className="th-hero-copy" data-reveal><h1>Good food.<br/>Better <em>connections.</em></h1><p>Food essentials and bulk trade enquiries. Connect with AMAANI to discuss sourcing, supply and your business requirements.</p><div className="th-actions"><a className="th-btn th-primary" href="#products">Explore products</a><a className="th-btn th-outline" href={wa('Hello AMAANI, I would like a quotation.')} target="_blank" rel="noopener noreferrer"><Chat/> Request a quote</a></div><div className="th-note">Food essentials <i/> Bulk enquiries <i/> Trade coordination</div></div><div className="th-hero-art" data-reveal><div className="th-hero-photo-frame"><Photo kind="hero" hero/></div></div></section>
+ <div className="th-ribbon"><div className="th-wrap" data-reveal><span>FOOD ESSENTIALS</span><i>✳</i><span>SOURCING ENQUIRIES</span><i>✳</i><span>BUSINESS SUPPLY</span><i>✳</i><span>TRADE CONNECTIONS</span></div></div>
+ <section id="products" className="th-wrap th-section"><div className="th-section-head" data-reveal><div><h2>Everyday essentials.<br/><em>Business possibilities.</em></h2></div><p>Explore enquiry categories. Photos are representative; availability, specifications and pricing are confirmed on request.</p></div><div className="th-filters" data-reveal aria-label="Product categories">{groups.map(g=><button type="button" key={g} aria-pressed={filter===g} onClick={()=>F(g)}>{g}</button>)}</div><div className="th-grid" aria-live="polite">{products.filter(c=>filter==='All'||c.group===filter).map(c=><article className="th-card" key={c.id} data-reveal><div className="th-card-art" style={{background:c.color}}><Photo kind={c.id}/></div><div className="th-card-copy"><h3>{c.name}</h3><p>{c.desc}</p><a href={wa('Hello AMAANI, I would like to enquire about '+c.name+'.')} target="_blank" rel="noopener noreferrer">Enquire now</a></div></article>)}</div></section>
+ <section id="process" className="th-process"><div className="th-wrap th-section"><div className="th-section-head" data-reveal><div><h2>From requirement<br/>to <em>the next step.</em></h2></div><p>A simple enquiry-led approach. Tell us your needs so we can discuss the right options.</p></div><div className="th-steps">{([{title:'Share your needs',desc:'Product, quantity and destination.',kind:'produce'},{title:'Discuss sourcing',desc:'Availability and specifications.',kind:'oil'},{title:'Confirm details',desc:'Packing, pricing and terms.',kind:'cargo'},{title:'Plan the supply',desc:'Next steps and delivery arrangements.',kind:'grain'}] as const).map((s,i)=><article key={s.title} data-reveal><div className="th-step-art"><span className="th-step-number" aria-hidden="true">{String(i+1).padStart(2,'0')}</span></div><h3>{s.title}</h3><p>{s.desc}</p></article>)}</div></div></section>
+ <section id="trailer" className="th-wrap th-section th-trailer-section"><div className="th-trailer-panel" data-reveal><div className="th-trailer-copy"><h2>Trailer</h2><p>A closer look at food, sourcing and trade.</p><span className="th-trailer-state">Coming soon</span></div><div className="th-trailer-preview"><Photo kind="cargo" decorative/></div></div></section>
+ <section id="contact" className="th-wrap th-section"><div className="th-contact" data-reveal><div><h2>Let's talk<br/><em>business.</em></h2><p>Tell us what you are looking for. Contact AMAANI to discuss your food and commodity requirements.</p><div className="th-actions"><a className="th-btn th-white" href={wa('Hello AMAANI, I would like to discuss a supply enquiry.')} target="_blank" rel="noopener noreferrer"><Chat/> WhatsApp us</a><a className="th-btn th-light" href="tel:+919526888999">Call +91 95268 88999</a></div></div><div className="th-contact-art" aria-hidden="true"><Photo kind="cargo" decorative/></div></div></section>
+ </main><footer className="th-footer"><div className="th-wrap"><Brand/><p>Food & commodity trading enquiries.</p><a href="tel:+919526888999">+91 95268 88999</a><small>© AMAANI. All rights reserved.</small><Credits/></div></footer><a className="th-float" href={wa('Hello AMAANI, I have a business enquiry.')} target="_blank" rel="noopener noreferrer" aria-label="Contact AMAANI on WhatsApp"><Chat/></a></div>
+}

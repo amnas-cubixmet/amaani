@@ -82,9 +82,9 @@
 .cluster-popup-list{margin:0;padding:0 8px;list-style:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;min-width:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .cluster-popup-list li{margin:0;padding:0;min-width:0}
 .cluster-popup-list li+li{border-top:1px solid var(--line)}
-.cluster-popup-card button.cluster-popup-business{width:100%;min-width:0;min-height:44px;height:auto;display:grid;grid-template-columns:20px minmax(0,1fr) 16px;gap:8px;align-items:center;justify-content:stretch;padding:7px 4px;background:transparent;border:0;border-radius:6px;color:var(--ink);font-size:13px;font-weight:550;text-align:left;line-height:1.4}
-.cluster-popup-card button.cluster-popup-business:hover{background:#fbf5f8;color:var(--wine)}
-.cluster-popup-card button.cluster-popup-business:focus-visible{outline-offset:-2px}
+.cluster-popup-card .cluster-popup-business{width:100%;min-width:0;min-height:44px;height:auto;display:grid;grid-template-columns:20px minmax(0,1fr) 16px;gap:8px;align-items:center;justify-content:stretch;padding:7px 4px;background:transparent;border:0;border-radius:6px;color:var(--ink);font-size:13px;font-weight:550;text-align:left;line-height:1.4}
+.cluster-popup-card .cluster-popup-business:hover{background:#fbf5f8;color:var(--wine)}
+.cluster-popup-card .cluster-popup-business:focus-visible{outline-offset:-2px}
 .cluster-popup-name{min-width:0;white-space:normal;word-break:normal;overflow-wrap:break-word}
 .cluster-popup-store,.cluster-popup-chevron{display:grid;place-items:center;color:var(--wine)}
 .cluster-popup-chevron svg{width:15px;height:15px}
@@ -130,3 +130,7 @@
 @container crm-card (min-width:740px){.crm-section:last-child .crm-info-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @container crm-card (max-width:660px){.crm-business-body{grid-template-columns:minmax(0,1fr);padding:0 12px}.crm-business-header{padding:12px}.crm-section{padding:10px 0}.crm-business-actions{padding:10px 12px}}
 @container crm-card (max-width:300px){.crm-business-header{grid-template-columns:34px minmax(0,1fr) 44px;gap:6px}.crm-business-icon{width:34px;height:34px}.crm-info-grid{gap:8px}.crm-oil-grid>div{padding:7px}.crm-business-actions>*{gap:4px;font-size:12px}}
+
+.cluster-popup-card a.cluster-popup-business{text-decoration:none;touch-action:manipulation}.territory-business-list a.territory-zone-item{justify-content:space-between;text-align:left}.territory-business-list a.territory-zone-item span:last-child{font-size:12px;white-space:normal;max-width:42%}
+
+.territory-area-selector{margin:0;gap:12px}.territory-area-selector select{max-width:100%;width:100%}.territory-area-summary{display:grid;gap:4px;padding:12px;border:1px solid var(--line);border-radius:9px;background:#fbf8fa;min-width:0}.territory-area-summary strong{font-size:18px;color:var(--wine);overflow-wrap:anywhere}.territory-area-summary span,.territory-area-summary p{font-size:13px}.territory-area-summary p{color:var(--muted)}.territory-filters{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}@media(max-width:760px){.territory-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.territory-area-selector .toolbar>button{width:100%}}@media(max-width:360px){.territory-filters{grid-template-columns:minmax(0,1fr)}}

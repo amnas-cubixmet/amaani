@@ -17,11 +17,11 @@ function dimensions(width:number,height:number){
  // Reserve horizontal gutters and vertical space for the map controls and popup tip.
  return {width:Math.max(1,Math.min(320,Math.floor(width-24))),listHeight:Math.max(44,Math.min(224,Math.floor(height-236)))};
 }
-export default function ClusterPopup({businesses,onBusiness}:{businesses:TerritoryPoint[];onBusiness:(id:string)=>void}){
+export default function ClusterPopup({businesses}:{businesses:TerritoryPoint[]}){
  const map=useMap(),popup=useRef<LeafletPopup>(null);
  const size=()=>{const s=map.getSize();return dimensions(s.x,s.y)};
  const [layout,setLayout]=useState(size);
- useMapEvents({resize:()=>setLayout(size()),dragstart:()=>{if(popup.current?.isOpen())map.closePopup(popup.current)}});
+ useMapEvents({resize:()=>setLayout(size())});
  useEffect(()=>{
   const current=popup.current;if(!current)return;
   // React Leaflet creates popup options once; refresh width options on map resize.
@@ -34,15 +34,11 @@ export default function ClusterPopup({businesses,onBusiness}:{businesses:Territo
   map.closePopup();
   map.fitBounds(bounds,{paddingTopLeft:[24,60],paddingBottomRight:[24,24],maxZoom:Math.min(19,map.getMaxZoom()),animate:!window.matchMedia('(prefers-reduced-motion: reduce)').matches});
  }
- function openBusiness(id:string){
-  map.closePopup();
-  onBusiness(id);
- }
  return <Popup ref={popup} className="amaani-cluster-popup" minWidth={layout.width} maxWidth={layout.width} autoPan={true} keepInView={true} autoPanPaddingTopLeft={[10,96]} autoPanPaddingBottomRight={[10,12]} closeButton={true}>
   <div className="cluster-popup-card" style={{width:layout.width}}>
    <div className="cluster-popup-heading"><span className="cluster-popup-icon"><ClusterIcon name="pin"/></span><h3>{businesses.length} businesses</h3></div>
    <ul className="cluster-popup-list" aria-label="Businesses in this map cluster" style={{maxHeight:layout.listHeight}}>
-    {businesses.map(b=><li key={b._id}><button type="button" className="cluster-popup-business" onClick={()=>openBusiness(b._id)}><span className="cluster-popup-store"><ClusterIcon name="store"/></span><span className="cluster-popup-name">{b.name}</span><span className="cluster-popup-chevron"><ClusterIcon name="chevron"/></span></button></li>)}
+    {businesses.map(b=><li key={b._id}><a className="cluster-popup-business" href={'/admin/leads/'+encodeURIComponent(b._id)}><span className="cluster-popup-store"><ClusterIcon name="store"/></span><span className="cluster-popup-name">{b.name}</span><span className="cluster-popup-chevron"><ClusterIcon name="chevron"/></span></a></li>)}
    </ul>
    <div className="cluster-popup-footer"><button type="button" className="cluster-popup-zoom" onClick={zoom}><ClusterIcon name="zoom"/>Zoom to businesses</button></div>
   </div>

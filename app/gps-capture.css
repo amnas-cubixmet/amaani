@@ -23,3 +23,7 @@
 .gps-precision .gps-spinner{width:17px;height:17px;flex:0 0 17px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gps-precision-spin .8s linear infinite}
 @keyframes gps-precision-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.gps-precision .gps-spinner{animation:none}}
+
+.gps-precision .gps-permission-status{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.gps-precision .gps-permission-status strong{color:var(--wine);font-weight:650}.gps-precision .gps-permission-status .gps-permission-allowed{color:#167344}.gps-precision .gps-permission-status .gps-permission-blocked{color:#a42222}
+.gps-precision .gps-permission-help{display:grid;gap:7px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:13px;line-height:1.45;overflow-wrap:anywhere}.gps-precision .gps-permission-help p{margin:0}.gps-precision .gps-permission-help summary{cursor:pointer;color:var(--wine);font-weight:600;min-height:44px;display:flex;align-items:center}.gps-precision .gps-permission-help details p+p{margin-top:8px}
