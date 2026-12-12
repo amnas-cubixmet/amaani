@@ -4,21 +4,39 @@ import dynamic from 'next/dynamic';
 import type {TerritoryData,ZoneStats} from '../../lib/territory-types';
 import type {Dataset,Zone} from '../../lib/territory-geo.mjs';
 import raw from '../../data/malappuram.json';
-import {areaPoints,areaCounts,bodyCoverage} from '../../lib/area-coverage.mjs';
+import {areaPoints,areaCounts,bodyCoverage,zoneCountLabel} from '../../lib/area-coverage.mjs';
 import ZoneDetailsCard from './ZoneDetailsCard';
 import Link from 'next/link';
 import './territory.css';
 const dataset=raw as unknown as Dataset;
 const DistrictMap=dynamic(()=>import('./TerritoryMap'),{ssr:false,loading:()=> <div className="territory-map skeleton">Loading district map…</div>});
 const clean=(z:ZoneStats):Zone=>({id:z.id,name:z.name,members:z.members,target:z.target,staff:z.staff});
-export default function TerritoryDashboard({onOpen}:{onOpen:(id:string)=>void}){
+export default function TerritoryDashboard({onOpen,refreshVersion=0}:{onOpen:(id:string)=>void;refreshVersion?:number}){
  const [data,D]=useState<TerritoryData|null>(null),[error,E]=useState(''),[busy,B]=useState(false),[selected,S]=useState(''),[body,setBody]=useState(''),[focus,F]=useState(0),[search,Q]=useState(''),[category,C]=useState(''),[scope,G]=useState('all'),[showZones,H]=useState(true),[showStats,V]=useState(true),[draft,J]=useState<Zone|null>(null),[memberQuery,M]=useState(''),[draftVersion,W]=useState(0);
  const [browseCards,setBrowseCards]=useState(false),[cardPage,setCardPage]=useState(0);
- const inflight=useRef(false);
- const load=useCallback(async()=>{if(inflight.current)return;inflight.current=true;try{const r=await fetch('/api/territory',{cache:'no-store'}),j=await r.json();if(!r.ok){if(r.status===403)D(null);throw Error(j.error||'Coverage unavailable')}D(j);E('')}catch(e){E(e instanceof Error?e.message:'Coverage unavailable')}finally{inflight.current=false}},[]);
- useEffect(()=>{void load();const timer=window.setInterval(()=>{if(document.visibilityState==='visible'&&navigator.onLine)void load()},30000);const resume=()=>{if(document.visibilityState==='visible')void load()};window.addEventListener('online',resume);document.addEventListener('visibilitychange',resume);return()=>{clearInterval(timer);window.removeEventListener('online',resume);document.removeEventListener('visibilitychange',resume)}},[load]);
- async function post(body:unknown){B(true);E('');try{const r=await fetch('/api/territory',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),j=await r.json();if(!r.ok)throw Error(j.error||'Save failed');await load();return true}catch(e){E(e instanceof Error?e.message:'Save failed');return false}finally{B(false)}}
+ const inflight=useRef<Promise<void>|null>(null);
+ const [refreshing,setRefreshing]=useState(false);
+ const load=useCallback(async(force=false):Promise<void>=>{
+  if(inflight.current){if(!force)return;await inflight.current;if(inflight.current)return}
+  setRefreshing(true);
+  const task=(async()=>{try{
+   const r=await fetch('/api/territory',{cache:'no-store',signal:AbortSignal.timeout(20000)}),j=await r.json();
+   if(!r.ok){if(r.status===403||r.status===401)D(null);throw Error(j.error||'Coverage unavailable')}
+   D(j);E('');
+  }catch(e){E(e instanceof Error?e.message:'Coverage unavailable')}})();
+  inflight.current=task;
+  try{await task}finally{if(inflight.current===task){inflight.current=null;setRefreshing(false)}}
+ },[]);
+ useEffect(()=>{void load(true)},[load,refreshVersion]);
+ useEffect(()=>{
+  const resume=()=>{if(document.visibilityState==='visible'&&navigator.onLine)void load()};
+  const timer=window.setInterval(resume,15000);
+  window.addEventListener('online',resume);window.addEventListener('focus',resume);document.addEventListener('visibilitychange',resume);
+  return()=>{clearInterval(timer);window.removeEventListener('online',resume);window.removeEventListener('focus',resume);document.removeEventListener('visibilitychange',resume)};
+ },[load]);
+ async function post(body:unknown){B(true);E('');try{const r=await fetch('/api/territory',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),j=await r.json();if(!r.ok)throw Error(j.error||'Save failed');await load(true);return true}catch(e){E(e instanceof Error?e.message:'Save failed');return false}finally{B(false)}}
  const zones=data?.zones||[],points=data?.points||[];
+ const unassigned=points.filter(p=>p.membership!=='inside'||!p.zoneId).length;
  const zone=zones.find(z=>z.id===selected);
  const names=useMemo(()=>new Map(dataset.localBodies.features.map(f=>[f.properties.id,f.properties])),[]);
  const localBodies=useMemo(()=>[...names.values()].sort((a,b)=>a.name.localeCompare(b.name)),[names]);
@@ -48,7 +66,7 @@ export default function TerritoryDashboard({onOpen}:{onOpen:(id:string)=>void}){
  }
 
  return <section className="territory-dashboard">
-  <div className="territory-heading"><div><h2>District coverage</h2><p className="muted">106 local bodies · target-based collection progress</p></div><button className="secondary" onClick={()=>void load()}>Refresh data</button></div>
+  <div className="territory-heading"><div><h2>District coverage</h2><p className="muted">106 local bodies · target-based collection progress</p></div><button className="secondary" disabled={refreshing} aria-busy={refreshing} onClick={()=>void load(true)}>{refreshing?'Updating…':'Refresh data'}</button></div>
   {error&&<p className="error" role="alert">{error}{data?' · Displaying last successful data.':''}</p>}
   {!data?<div className="panel">{error?'Coverage unavailable.':'Loading server-confirmed coverage…'}</div>:<>
   <button className="secondary territory-stat-toggle" onClick={()=>V(x=>!x)} aria-expanded={showStats}>{showStats?'Hide':'Show'} statistics</button>
@@ -58,7 +76,7 @@ export default function TerritoryDashboard({onOpen}:{onOpen:(id:string)=>void}){
   <div className={'territory-grid'+(!showZones?' territory-sidebar-closed':'')}>
    <div className="territory-map-column"><DistrictMap zones={zones} points={shown} coverage={coverage} selected={selected} body={body} onBody={selectBody} onReset={resetArea} onBusiness={onOpen} focus={focus}/><p className="muted">Each local body is colored by its own record count and collection status, not its zone's total or estimated area surveyed. Unmatched and ambiguous locations require review.</p></div>
    <div className="territory-sidebar"><div className="toolbar"><h3>Territories</h3><button className="secondary" onClick={()=>H(v=>!v)} aria-expanded={showZones}>{showZones?'Hide':'Show'}</button></div>
-    {showZones&&<><button onClick={()=>openDraft()}>Create zone</button><div className="territory-zone-list">{matches.map(z=><button key={z.id} className={'secondary territory-zone-item'+(z.id===selected?' selected':'')} onClick={()=>{selectZone(z.id);F(v=>v+1)}}><span>{z.name}</span><span>{z.verified}/{z.target??'—'}</span></button>)}</div></>}
+    {showZones&&<><button onClick={()=>openDraft()}>Create zone</button><p className="territory-count-note">Total saved business records per zone</p><div className="territory-zone-list">{matches.map(z=>{const label=zoneCountLabel(z);return <button key={z.id} className={'secondary territory-zone-item territory-zone-records'+(z.id===selected?' selected':'')} aria-label={z.name+', '+label.total+' '+label.unit+', '+label.detail} onClick={()=>{selectZone(z.id);F(v=>v+1)}}><span>{z.name}<small>{label.detail}</small></span><span className="territory-record-count"><strong>{label.total}</strong><small>{label.unit}</small></span></button>})}</div>{unassigned>0&&<p className="territory-count-note">{unassigned} {unassigned===1?'record needs':'records need'} location review before zone assignment.</p>}</>}
    </div>
   </div>
   <section className="territory-zone-card-region" aria-label="Zone details">
@@ -68,7 +86,7 @@ export default function TerritoryDashboard({onOpen}:{onOpen:(id:string)=>void}){
   </section>
   {draft&&<section className="panel territory-detail"><h3>Zone editor</h3><p className="muted">Select complete local-body areas. Moving an area removes it from its previous zone; released areas return to standalone zones. Targets of affected previous zones are reset.</p><label>Zone name<input value={draft.name} maxLength={100} onChange={e=>J({...draft,name:e.target.value})}/></label><div className="fields"><label>Verified business target<input type="number" min="1" max="1000000" value={draft.target??''} onChange={e=>J({...draft,target:e.target.value?Number(e.target.value):null})}/></label><label>Assigned staff<select value={draft.staff||''} onChange={e=>J({...draft,staff:e.target.value||null})}><option value="">Unassigned</option>{data.staff.map(s=><option key={s}>{s}</option>)}</select></label></div><input value={memberQuery} onChange={e=>M(e.target.value)} placeholder="Find municipality or panchayat" aria-label="Find local body"/><div className="territory-members">{dataset.localBodies.features.filter(f=>[f.properties.name,f.properties.ml,f.properties.block].join(' ').toLowerCase().includes(memberQuery.toLowerCase())).map(f=><label className="territory-check" key={f.properties.id}><input type="checkbox" checked={draft.members.includes(f.properties.id)} onChange={e=>J({...draft,members:e.target.checked?[...draft.members,f.properties.id]:draft.members.filter(id=>id!==f.properties.id)})}/>{f.properties.name} · {f.properties.kind==='municipality'?'Municipality':'Panchayat'}</label>)}</div><p>{draft.members.length} selected</p><div className="toolbar"><button disabled={busy||!draft.name.trim()||!draft.members.length} onClick={()=>void saveZone()}>Save territory</button><button className="secondary" onClick={()=>J(null)}>Cancel</button></div></section>}
   <section className="panel"><h3>{areaName} · Businesses ({shown.length})</h3>{shown.length===0&&<p className="muted">{scoped.length===0?'No records for this area.':'No records match the current filters.'}</p>}<div className="territory-business-list">{shown.slice(0,200).map(p=><Link className="secondary territory-zone-item" key={p._id} href={'/admin/leads/'+encodeURIComponent(p._id)}><span>{p.name}<small>{p.category} · {p.membership}</small></span><span>{p.gpsReview?'GPS review':p.verified?'Verified':'Review'} ›</span></Link>)}</div>{shown.length>200&&<p className="muted">Showing first 200 in list; narrow the filters. All matching valid coordinates are available to the map.</p>}</section>
-  <p className="muted">Last offline-capable submission received: {data.lastSync?new Date(data.lastSync).toLocaleString():'Unavailable'} · Snapshot: {new Date(data.asOf).toLocaleString()}. Refreshes every 30 seconds while visible. Boundary snapshot: OpenStreetMap / Open Data Kerala, not survey-grade; see repository source notes.</p>
+  <p className="muted">Last offline-capable submission received: {data.lastSync?new Date(data.lastSync).toLocaleString():'Unavailable'} · Snapshot: {new Date(data.asOf).toLocaleString()}. Refreshes every 15 seconds while visible and online. Counts include server-saved records only. Boundary snapshot: OpenStreetMap / Open Data Kerala, not survey-grade; see repository source notes.</p>
  </>}
  </section>
 }

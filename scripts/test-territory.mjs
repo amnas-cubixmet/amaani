@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {zoneCountLabel,areaPoints,areaCounts,bodyCoverage} from '../lib/area-coverage.mjs';
 import {readFileSync} from 'node:fs';
 import {contains,locator,bounds,coverageState,validatePartition,validGPS} from '../lib/territory-geo.mjs';
 const d=JSON.parse(readFileSync(new URL('../data/malappuram.json',import.meta.url),'utf8'));
@@ -15,3 +16,17 @@ console.log('Territory assertions passed');
 const b=bounds(d.district.geometry);const counts={inside:0,outside:0,uncovered:0,ambiguous:0,invalid:0};
 for(let x=b[0]+.005;x<b[2];x+=.01)for(let y=b[1]+.005;y<b[3];y+=.01)counts[find(y,x).kind]++;
 console.log('Approximate 0.01 degree sampling (not topology certification):',counts);
+
+// New data must increment the visible count even before verification or target setup.
+const zone={count:0,collected:0,verified:0,target:null};
+assert.deepEqual(zoneCountLabel(zone),{total:'0',unit:'records',detail:'0 collected · 0 verified'});
+assert.deepEqual(zoneCountLabel({...zone,count:1,collected:1}),{total:'1',unit:'record',detail:'1 collected · 0 verified'});
+assert.equal(zoneCountLabel({...zone,count:2,collected:1}).total,'2');
+assert.equal(zoneCountLabel({...zone,count:2,collected:2,verified:1,target:20}).total,'2');
+const saved=[{membership:'inside',bodyId:'a',zoneId:'zone-a',status:'collected',verified:false},{membership:'inside',bodyId:'a',zoneId:'zone-a',status:'pending',verified:false},{membership:'inside',bodyId:'b',zoneId:'zone-b',status:'collected',verified:true},{membership:'outside',bodyId:null,zoneId:null,status:'collected',verified:false}];
+assert.equal(areaCounts(areaPoints(saved,'','zone-a')).count,2);
+assert.equal(areaCounts(areaPoints(saved,'','zone-a')).collected,1);
+assert.equal(areaCounts(areaPoints(saved,'','zone-b')).count,1);
+assert.equal(bodyCoverage(saved).get('a').count,2);
+assert.equal(bodyCoverage(saved).size,2);
+console.log('Zone record count regression assertions passed');
