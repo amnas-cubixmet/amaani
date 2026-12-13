@@ -17,7 +17,12 @@ export default function TerritoryDashboard({onOpen,refreshVersion=0}:{onOpen:(id
  const inflight=useRef<Promise<void>|null>(null);
  const [refreshing,setRefreshing]=useState(false);
  const load=useCallback(async(force=false):Promise<void>=>{
-  if(inflight.current){if(!force)return;await inflight.current;if(inflight.current)return}
+  const pending = inflight.current;
+  if (pending) {
+   if (!force) return;
+   await pending;
+   if (inflight.current) return;
+  }
   setRefreshing(true);
   const task=(async()=>{try{
    const r=await fetch('/api/territory',{cache:'no-store',signal:AbortSignal.timeout(20000)}),j=await r.json();
